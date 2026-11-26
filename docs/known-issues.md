@@ -15,7 +15,7 @@ Cause:
 - This appears to be a known upstream combo issue related to prompt repainting.
 
 Fix:
-- In [config.nu](/D:/dotfiles/nushell/.config/nushell/config.nu), set:
+- In [config.nu](../home/dot_config/nushell/config.nu), set:
   ```nu
   $env.config.shell_integration.osc133 = false
   ```
@@ -25,7 +25,7 @@ Notes:
 - Starship was a separate setup issue.
 - `starship prompt` worked, but prompt takeover did not until the active Starship setup was moved directly into `config.nu`.
 - Passing `--config` and `--env-config` to Nushell does not relocate Nushell's default config root or autoload directories.
-- For this repo, the active Nushell prompt/integration logic currently lives directly in [config.nu](/D:/dotfiles/nushell/.config/nushell/config.nu) to avoid autoload ambiguity.
+- For this repo, the active Nushell prompt/integration logic currently lives directly in [config.nu](../home/dot_config/nushell/config.nu) to avoid autoload ambiguity.
 
 References:
 - [WezTerm shell integration docs](https://wezterm.org/shell-integration.html)
@@ -74,8 +74,8 @@ Current workaround:
 - For Zed specifically, do not force Nushell as the builtin terminal shell for now, because Zed's env-loading path is sensitive to this startup failure.
 
 Notes:
-- The active `mise` import is in [config.nu](/D:/dotfiles/nushell/.config/nushell/config.nu).
-- The generated file comes from [env.nu](/D:/dotfiles/nushell/.config/nushell/env.nu).
+- The active `mise` import is in [config.nu](../home/dot_config/nushell/config.nu).
+- The generated file comes from [env.nu](../home/dot_config/nushell/env.nu).
 - This looks consistent with Nushell IR instability on current releases.
 
 References:
@@ -100,7 +100,7 @@ Cause:
 
 Current workaround:
 - [ghostty/glass.css](../ghostty/glass.css) adds `window { backdrop-filter: blur(20px); }`, copied from Omarchy's own fix.
-- [ghostty/config](../ghostty/config) loads it with `gtk-custom-css = ~/dotfiles/ghostty/glass.css`.
+- [ghostty/config](../home/dot_config/ghostty/config) loads it with `gtk-custom-css = ~/.config/ghostty/glass.css`.
 - Don't set Ghostty's `background-blur = true`: Omarchy's PR notes it would create a second blur object on a window GTK already holds one for.
 
 Reminder:

@@ -1,0 +1,31 @@
+# Target paths that should not be created on a given OS.
+# Ignored paths stay in the repo; they just aren't applied on that machine.
+
+{{ if ne .chezmoi.os "linux" }}
+.config/Cursor
+.config/evremap
+.config/hypr
+.config/omarchy
+.config/systemd
+.config/voxtype
+# Points at Omarchy's generated theme, which only exists on Omarchy.
+.config/nvim/lua/plugins/theme.lua
+{{ end }}
+
+{{ if ne .chezmoi.os "darwin" }}
+.config/aerospace
+Library
+{{ end }}
+
+{{ if eq .chezmoi.os "windows" }}
+.bashrc
+.config/fish
+.config/ghostty
+.config/kitty
+.config/tmux
+# Zed reads %APPDATA%\Zed on Windows; see AppData/Roaming/Zed.
+.config/zed
+{{ else }}
+AppData
+Documents
+{{ end }}

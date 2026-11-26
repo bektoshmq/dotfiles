@@ -1,6 +1,8 @@
+# With chezmoi in symlink mode, apps write runtime files (lazy-lock.json,
+# fish_variables, nushell history, tmux plugins...) next to the symlinks in
+# the live config dir, not into this repo. These are kept as a safety net.
 .luarc.json
 fish_variables
-tmux/.config/tmux/plugins
 lazy-lock.json
 nvim.log
-nushell/.config/nushell/vendor/
+history.txt
