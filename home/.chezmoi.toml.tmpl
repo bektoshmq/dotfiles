@@ -14,6 +14,10 @@
 # executables and private files are still written as real files.
 mode = "symlink"
 
+# Remember this checkout, so plain `chezmoi apply` works after
+# `chezmoi init --source <path>`.
+sourceDir = {{ .chezmoi.workingTree | squote }}
+
 [data]
 # laptop: kanata keyboard remapping. desktop: MSI/OpenRGB lighting.
 machine = {{ $machine | squote }}
