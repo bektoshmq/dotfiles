@@ -160,9 +160,6 @@ $env.config.keybindings ++= [
   }
 ]
 
-# Theme
-source themes/rose_pine.nu
-
 # Completions
 source completions/git.nu
 source completions/go.nu
