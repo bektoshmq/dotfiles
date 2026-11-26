@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.os "linux" -}}
+{{- if and (eq .chezmoi.os "linux") (eq .machine "desktop") -}}
 #!/bin/bash
 # Builds the MSI motherboard RGB helper that the Omarchy openrgb theme hook
 # calls. chezmoi re-runs this whenever the source changes:

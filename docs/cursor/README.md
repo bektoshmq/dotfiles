@@ -13,11 +13,9 @@ them into Cursor's config directory on every OS:
 | macOS | `~/Library/Application Support/Cursor/User` |
 | Windows | `%APPDATA%\Cursor\User` |
 
-Install the tracked extensions with:
-
-```bash
-~/dotfiles/scripts/cursor/install-extensions
-```
+`chezmoi apply` also installs the extensions listed in
+`home/.chezmoitemplates/cursor-extensions.txt`, and installs them again
+whenever that list changes.
 
 Restart Cursor after applying. Changes made through Cursor's Settings
 JSON or Keyboard Shortcuts JSON editors will then be written directly into this

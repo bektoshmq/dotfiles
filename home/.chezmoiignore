@@ -1,10 +1,11 @@
-# Target paths that should not be created on a given OS.
-# Ignored paths stay in the repo; they just aren't applied on that machine.
+# Target paths that should not be created on a given machine.
+# Ignored paths stay in the repo; they just aren't applied there.
 
 {{ if ne .chezmoi.os "linux" }}
 .config/Cursor
 .config/hypr
 .config/omarchy
+.config/systemd
 # Points at Omarchy's generated theme, which only exists on Omarchy.
 .config/nvim/lua/plugins/theme.lua
 {{ end }}
@@ -20,6 +21,16 @@ Library
 {{ else }}
 AppData
 Documents
+{{ end }}
+
+# Machine type, from `chezmoi init` (see .chezmoi.toml.tmpl).
+{{ if ne .machine "laptop" }}
+.config/kanata
+.config/systemd/user/kanata.service
+{{ end }}
+{{ if ne .machine "desktop" }}
+# Syncs OpenRGB/MSI lighting to the Omarchy theme.
+.config/omarchy/hooks/theme-set.d/openrgb
 {{ end }}
 
 # Source for a helper that .chezmoiscripts builds into ~/.local/bin.

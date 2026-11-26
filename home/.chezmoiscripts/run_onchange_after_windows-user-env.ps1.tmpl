@@ -1,0 +1,103 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Sets user-level environment variables and PATH entries, so every program
+# (terminals, editors, GUI apps) sees them, not just one shell.
+# chezmoi re-runs this whenever its rendered text changes, e.g. after the
+# devDrive answer changes. Restart terminals and apps afterwards.
+
+$ErrorActionPreference = "Stop"
+
+# From `chezmoi init` (devDrive). Blank leaves caches and toolchains in the
+# Windows defaults under your user profile.
+$devDrive = {{ .devDrive | squote }}
+
+$userEnv = [ordered]@{
+  # chezmoi deploys configs to ~/.config; this makes nvim, nushell, lazygit,
+  # etc. read them there instead of %APPDATA% / %LOCALAPPDATA%.
+  XDG_CONFIG_HOME = (Join-Path $env:USERPROFILE ".config")
+  BAT_CONFIG_DIR  = (Join-Path $env:USERPROFILE ".config\bat")
+  EZA_CONFIG_DIR  = (Join-Path $env:USERPROFILE ".config\eza")
+}
+$pathEntries = @(
+  # winget's CLI links, including mise itself. mise tools are not on PATH
+  # globally; shells get them from `mise activate` (no shims).
+  (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links")
+)
+
+if ($devDrive) {
+  $root = $devDrive.TrimEnd('\', '/') + '\'
+  $cache = Join-Path $root ".cache"
+  $tmp = Join-Path $root "tmp"
+  $devEnv = [ordered]@{
+    XDG_CACHE_HOME                    = $cache
+    XDG_DATA_HOME                     = (Join-Path $root ".local\share")
+    XDG_STATE_HOME                    = (Join-Path $root ".state")
+    TMP                               = $tmp
+    TEMP                              = $tmp
+    TMPDIR                            = $tmp
+    CARGO_HOME                        = (Join-Path $root ".cargo")
+    RUSTUP_HOME                       = (Join-Path $root ".rustup")
+    GOPATH                            = (Join-Path $root "go")
+    GOMODCACHE                        = (Join-Path $root "go\pkg\mod")
+    GOCACHE                           = (Join-Path $cache "go-build")
+    BUN_INSTALL                       = (Join-Path $root ".bun")
+    BUN_INSTALL_CACHE_DIR             = (Join-Path $cache "bun\install")
+    BUN_RUNTIME_TRANSPILER_CACHE_PATH = (Join-Path $cache "bun\transpiler")
+    PIP_CACHE_DIR                     = (Join-Path $cache "python\pip")
+    UV_CACHE_DIR                      = (Join-Path $cache "python\uv")
+    PYTHONPYCACHEPREFIX               = (Join-Path $cache "python\pyc")
+    NPM_CONFIG_CACHE                  = (Join-Path $cache "npm")
+  }
+  foreach ($name in $devEnv.Keys) {
+    $userEnv[$name] = $devEnv[$name]
+    # Create the directories these variables point at.
+    New-Item -ItemType Directory -Path $devEnv[$name] -Force | Out-Null
+  }
+  $pathEntries += @(
+    (Join-Path $root ".cargo\bin"),
+    (Join-Path $root "go\bin"),
+    (Join-Path $root ".bun\bin")
+  )
+}
+else {
+  $pathEntries += @(
+    (Join-Path $env:USERPROFILE ".cargo\bin"),
+    (Join-Path $env:USERPROFILE "go\bin"),
+    (Join-Path $env:USERPROFILE ".bun\bin")
+  )
+}
+
+# C/C++ toolchains: only added when installed.
+$llvm = "C:\Program Files\LLVM\bin"
+if (Test-Path -LiteralPath $llvm) {
+  $userEnv["LIBCLANG_PATH"] = $llvm
+  $pathEntries += $llvm
+}
+$optional = @(
+  (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin")
+)
+$optional += Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\Llvm\x64\bin" -Directory -ErrorAction SilentlyContinue |
+  Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+foreach ($dir in $optional) {
+  if ($dir -and (Test-Path -LiteralPath $dir)) {
+    $pathEntries += $dir
+  }
+}
+
+foreach ($pair in $userEnv.GetEnumerator()) {
+  [Environment]::SetEnvironmentVariable($pair.Key, $pair.Value, "User")
+}
+
+# Append to the existing user PATH, keeping its order and dropping duplicates.
+$existing = [Environment]::GetEnvironmentVariable("Path", "User")
+$seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+$merged = New-Object 'System.Collections.Generic.List[string]'
+foreach ($entry in @(($existing -split ';') + $pathEntries)) {
+  $trimmed = "$entry".Trim()
+  if ($trimmed -and $seen.Add($trimmed)) {
+    $merged.Add($trimmed)
+  }
+}
+[Environment]::SetEnvironmentVariable("Path", ($merged -join ';'), "User")
+
+Write-Host "Updated user environment variables and PATH. Restart terminals and apps to pick them up."
+{{ end -}}

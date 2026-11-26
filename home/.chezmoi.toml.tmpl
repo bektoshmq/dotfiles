@@ -1,5 +1,13 @@
 # Generated per machine by `chezmoi init`. Edit this template, then run
 # `chezmoi init` again to regenerate ~/.config/chezmoi/chezmoi.toml.
+# Answers are asked once and remembered; to change one, edit chezmoi.toml or
+# re-run `chezmoi init --prompt`.
+
+{{- $machine := promptChoiceOnce . "machine" "Machine type" (list "laptop" "desktop") }}
+{{- $devDrive := "" }}
+{{- if eq .chezmoi.os "windows" }}
+{{-   $devDrive = promptStringOnce . "devDrive" "Dev Drive root for caches and toolchains like D:\\ (leave blank for Windows defaults)" }}
+{{- end }}
 
 # Plain files become symlinks into this repo, so edits made by apps (or by
 # hand) in the live location land directly in the working tree. Templates,
@@ -7,3 +15,8 @@
 mode = "symlink"
 
 [data]
+# laptop: kanata keyboard remapping. desktop: MSI/OpenRGB lighting.
+machine = {{ $machine | squote }}
+# Windows only. Where caches, temp files and toolchain homes live. A TOML
+# literal string, so backslashes need no escaping.
+devDrive = {{ $devDrive | squote }}

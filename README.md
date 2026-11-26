@@ -30,10 +30,17 @@ chezmoi diff     # review
 chezmoi apply
 ```
 
-Windows also needs Developer Mode (for symlinks) and, once,
-`scripts/windows/Set-WindowsUserEnv.ps1` so that `XDG_CONFIG_HOME` points at
-`~/.config`, which makes nvim, nushell, lazygit, bat and eza read their config
-there.
+`chezmoi init` asks once per machine:
+
+- **Machine type** (laptop or desktop). Laptops get the kanata keyboard
+  remapping; desktops get the MSI/OpenRGB lighting helpers.
+- **Dev Drive root** (Windows only). Caches, temp files and toolchain homes
+  (cargo, rustup, go, bun) go there. Leave it blank for the Windows defaults.
+
+Windows also needs Developer Mode (for symlinks). `chezmoi apply` sets user
+environment variables there (`.chezmoiscripts/*windows-user-env*`), including
+`XDG_CONFIG_HOME=~/.config`, which makes nvim, nushell, lazygit, bat and eza
+read their config from there.
 
 ## Day to day
 

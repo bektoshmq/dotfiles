@@ -1,0 +1,8 @@
+# Cursor extensions, one ID per line. chezmoi installs them on every machine
+# (.chezmoiscripts/*cursor-extensions*) and re-runs when this list changes.
+# Versions are not pinned, so Cursor keeps applying security and compatibility
+# updates.
+anysphere.remote-containers
+anysphere.remote-ssh
+golang.go
+vscodevim.vim

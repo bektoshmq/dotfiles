@@ -4,90 +4,9 @@ use std 'path add'
 $env.EDITOR = "nvim"
 $env.VISUAL = "nvim"
 
-let config_dir = ($nu.config-path | path dirname)
-let zoxide_init = ($config_dir | path join "vendor" "autoload" "zoxide.nu")
-let mise_init = ($config_dir | path join "vendor" "autoload" "mise.nu")
-let mise_bin = ($env.LOCALAPPDATA | path join "Microsoft" "WinGet" "Links" "mise.exe")
-
-if not (which zoxide | is-empty) {
-  mkdir ($zoxide_init | path dirname)
-  ^zoxide init nushell | save -f $zoxide_init
-}
-
-if ($mise_bin | path exists) {
-  mkdir ($mise_init | path dirname)
-  ^$mise_bin activate nu | save -f $mise_init
-}
-
-if $nu.os-info.name == 'windows' {
-  $env.XDG_CONFIG_HOME = ($env.USERPROFILE | path join '.config')
-  $env.BAT_CONFIG_DIR = ($env.XDG_CONFIG_HOME | path join 'bat')
-  $env.EZA_CONFIG_DIR = ($env.XDG_CONFIG_HOME | path join 'eza')
-  let winlibs_bin = (
-    $env.LOCALAPPDATA
-    | path join "Microsoft" "WinGet" "Packages" "BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe" "mingw64" "bin"
-  )
-
-  let dev_cache = "D:\\.cache"
-  let dev_state = "D:\\.state"
-  let dev_tmp = "D:\\tmp"
-  let go_root = "D:\\go"
-  let bun_root = "D:\\.bun"
-  let python_cache = "D:\\.cache\\python"
-  let npm_cache = "D:\\.cache\\npm"
-
-  for dir in [
-    $dev_cache
-    $dev_state
-    $dev_tmp
-    $go_root
-    $bun_root
-    $python_cache
-    $npm_cache
-    ($go_root | path join "pkg" "mod")
-    ($dev_cache | path join "go-build")
-    ($dev_cache | path join "bun" "install")
-    ($dev_cache | path join "bun" "transpiler")
-    ($python_cache | path join "pip")
-    ($python_cache | path join "uv")
-    ($python_cache | path join "pyc")
-    ($npm_cache | path join "_cacache")
-  ] {
-    if not ($dir | path exists) {
-      mkdir $dir
-    }
-  }
-
-  # Put mutable caches, state, temp files, and package stores on the Dev Drive.
-  $env.XDG_CACHE_HOME = $dev_cache
-  $env.XDG_STATE_HOME = $dev_state
-  $env.TMP = $dev_tmp
-  $env.TEMP = $dev_tmp
-  $env.TMPDIR = $dev_tmp
-
-  $env.GOPATH = $go_root
-  $env.GOMODCACHE = ($go_root | path join "pkg" "mod")
-  $env.GOCACHE = ($dev_cache | path join "go-build")
-
-  $env.BUN_INSTALL = $bun_root
-  $env.BUN_INSTALL_CACHE_DIR = ($dev_cache | path join "bun" "install")
-  $env.BUN_RUNTIME_TRANSPILER_CACHE_PATH = ($dev_cache | path join "bun" "transpiler")
-
-  $env.PIP_CACHE_DIR = ($python_cache | path join "pip")
-  $env.UV_CACHE_DIR = ($python_cache | path join "uv")
-  $env.PYTHONPYCACHEPREFIX = ($python_cache | path join "pyc")
-
-  $env.NPM_CONFIG_CACHE = $npm_cache
-  $env.npm_config_cache = $npm_cache
-
-  if ($winlibs_bin | path exists) {
-    path add $winlibs_bin
-  }
-  path add ($go_root | path join "bin")
-  path add ($bun_root | path join "bin")
-}
-
-# Keep current path and XDG setup on Unix-like systems only.
+# On Windows, XDG dirs, Dev Drive caches and toolchain PATH entries are user
+# environment variables set by chezmoi (.chezmoiscripts/*windows-user-env*),
+# so every program sees them, not just Nushell.
 if $nu.os-info.name != 'windows' {
   $env.XDG_CONFIG_HOME = $"($env.HOME)/.config"
   path add ~/.local/bin
@@ -98,3 +17,43 @@ if $nu.os-info.name != 'windows' {
   path add ~/.orbstack/bin
 }
 
+# mise: apply the current tool env now, so tools are on PATH for the rest of
+# startup and in `nu -c`. The hooks from `mise activate` only refresh it on
+# prompt and directory changes.
+if (which mise | is-not-empty) {
+  let vars = (^mise env -s nu | from csv --noheaders --no-infer | rename op name value)
+  for $var in $vars {
+    if $var.op == "set" {
+      if ($var.name | str uppercase) == "PATH" {
+        $env.PATH = ($var.value | split row (char esep))
+      } else {
+        load-env {($var.name): $var.value}
+      }
+    } else if $var.op == "hide" and $var.name in $env {
+      hide-env $var.name
+    }
+  }
+}
+
+# Tool init scripts. Nushell can't run generated code on the fly, so it is
+# written to a vendor autoload dir, which Nushell sources after config.nu.
+let vendor_autoload = ($nu.data-dir | path join "vendor" "autoload")
+mkdir $vendor_autoload
+
+let mise_autoload = ($vendor_autoload | path join "mise.nu")
+if (which mise | is-not-empty) {
+  # `mise activate nu` is a module (its `mise` wrapper is `export def main`),
+  # so it has to be `use`d rather than sourced.
+  let mise_module = ($nu.data-dir | path join "mise.nu")
+  ^mise activate nu | save -f $mise_module
+  $"use '($mise_module)'\n" | save -f $mise_autoload
+} else {
+  rm -f $mise_autoload
+}
+
+let zoxide_autoload = ($vendor_autoload | path join "zoxide.nu")
+if (which zoxide | is-not-empty) {
+  ^zoxide init nushell | save -f $zoxide_autoload
+} else {
+  rm -f $zoxide_autoload
+}

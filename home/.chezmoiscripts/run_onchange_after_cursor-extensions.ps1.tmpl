@@ -1,0 +1,14 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Installs the Cursor extensions listed in .chezmoitemplates/cursor-extensions.txt.
+# The list is rendered into this script, so chezmoi re-runs it when it changes.
+if (-not (Get-Command cursor -ErrorAction SilentlyContinue)) {
+  Write-Host "cursor not on PATH; skipping Cursor extensions"
+  exit 0
+}
+{{ range include ".chezmoitemplates/cursor-extensions.txt" | splitList "\n" -}}
+{{   $ext := trim . -}}
+{{   if and $ext (not (hasPrefix "#" $ext)) -}}
+cursor --install-extension {{ $ext | squote }}
+{{   end -}}
+{{ end -}}
+{{ end -}}
