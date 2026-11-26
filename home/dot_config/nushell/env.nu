@@ -45,7 +45,8 @@ if (which mise | is-not-empty) {
   # `mise activate nu` is a module (its `mise` wrapper is `export def main`),
   # so it has to be `use`d rather than sourced.
   let mise_module = ($nu.data-dir | path join "mise.nu")
-  ^mise activate nu | save -f $mise_module
+  # mise still emits `str upcase`, deprecated since Nushell 0.114.
+  ^mise activate nu | str replace --all 'str upcase' 'str uppercase' | save -f $mise_module
   $"use '($mise_module)'\n" | save -f $mise_autoload
 } else {
   rm -f $mise_autoload
