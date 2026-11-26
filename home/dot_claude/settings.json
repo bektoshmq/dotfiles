@@ -12,8 +12,8 @@
       "effortLevel": "medium"
     }
   },
-  "theme": "custom:omarchy",
+  "theme": "auto",
   "editorMode": "vim",
-  "agentPushNotifEnabled": true,
-  "inputNeededNotifEnabled": true
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true
 }
