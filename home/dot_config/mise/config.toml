@@ -25,7 +25,7 @@ jq = "latest"
 lazygit = "latest"
 neovim = "latest"
 # Not nushell: terminals launch it before mise is activated, so it comes from
-# the system package manager (winget, pacman, brew) instead.
+# the system package manager instead (home/.chezmoidata/packages.yaml).
 ripgrep = "latest"
 starship = "latest"
 tree-sitter = "latest"

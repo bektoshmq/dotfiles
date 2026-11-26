@@ -10,7 +10,10 @@ Dev setup for Linux (Omarchy), macOS and Windows, managed with
 | `home/` | chezmoi source state (`.chezmoiroot`). Mirrors `$HOME`: `dot_config/nvim` → `~/.config/nvim`. |
 | `home/.chezmoiignore` | Which configs apply on which OS. |
 | `home/AppData/`, `home/Library/` | Per-OS `symlink_*` entries for apps that don't read `~/.config` there (Cursor). They point back at the single copy under `dot_config/`. |
-| `scripts/` | Manual helpers that aren't config files (Windows env setup, kanata launcher, Cursor extensions). |
+| `home/.chezmoidata/packages.yaml` | System packages per OS (winget, pacman/AUR, Homebrew): shells, mise, GUI apps, fonts. |
+| `home/.chezmoiscripts/` | Scripts chezmoi runs on apply: package installs, Windows env vars, Cursor extensions, MSI helper build. |
+| `home/dot_config/mise/config.toml` | Languages and CLI tools, the same list on every OS. |
+| `scripts/` | Manual helpers (Windows kanata launcher). |
 | `docs/` | Notes and known issues. |
 
 Plain files are applied as symlinks into this repo, so editing the live file
@@ -20,15 +23,22 @@ files instead; edit those in the repo and run `chezmoi apply`.
 
 ## Bootstrap
 
-Clone to `~/dotfiles` (on Windows the canonical location is `D:\dotfiles`),
-install chezmoi (`mise use -g chezmoi`, `brew install chezmoi` or
-`winget install twpayne.chezmoi`), then:
+A new machine needs only git and chezmoi (`winget install twpayne.chezmoi`,
+`brew install chezmoi` or `pacman -S chezmoi`); macOS also needs
+[Homebrew](https://brew.sh). Clone to `~/dotfiles` (on Windows the canonical
+location is `D:\dotfiles`), then:
 
 ```sh
 chezmoi init --source ~/dotfiles
 chezmoi diff     # review
 chezmoi apply
+mise install     # languages and CLI tools; open a new terminal first
 ```
+
+`chezmoi apply` first installs the system packages for that OS (Nushell, mise,
+eza, GUI apps, fonts), then places the configs. It only installs what's
+missing and never uninstalls anything. Editing `packages.yaml` makes the next
+`chezmoi apply` install the new entries.
 
 `chezmoi init` asks once per machine:
 

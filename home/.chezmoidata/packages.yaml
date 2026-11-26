@@ -1,0 +1,64 @@
+# System packages: things mise doesn't manage (shells, mise itself, GUI apps,
+# fonts). Dev tools and languages live in dot_config/mise/config.toml.
+#
+# chezmoi installs these before applying files
+# (.chezmoiscripts/run_onchange_before_install-packages.*) and re-runs the
+# install whenever this file changes. Nothing is ever uninstalled.
+# `all` goes on every machine; `laptop` / `desktop` follow the machine type
+# picked at `chezmoi init`.
+
+packages:
+  windows:
+    winget:
+      all:
+        - Git.Git
+        - Microsoft.PowerShell
+        - jdx.mise
+        - Nushell.Nushell
+        - eza-community.eza
+        - DEVCOM.JetBrainsMonoNerdFont
+        - Anysphere.Cursor
+        - AgileBits.1Password
+        # Add LLVM.LLVM / BrechtSanders.WinLibs.POSIX.UCRT when C/C++ work
+        # needs them; the windows-user-env script picks them up if present.
+
+  linux:
+    # Omarchy already ships many of these; installed ones are skipped.
+    pacman:
+      all:
+        - git
+        - nushell
+        - fish
+        - mise
+        - eza
+        - ttf-jetbrains-mono-nerd
+        - obsidian
+      desktop:
+        - openrgb
+        # Needed to build the MSI RGB helper.
+        - hidapi
+    aur:
+      all:
+        - 1password
+        - cursor-bin
+      laptop:
+        - kanata-bin
+
+  darwin:
+    brew:
+      all:
+        - git
+        - nushell
+        - fish
+        - mise
+        - eza
+      laptop:
+        - kanata
+    cask:
+      all:
+        - ghostty
+        - cursor
+        - 1password
+        - font-jetbrains-mono-nerd-font
+        - orbstack
+        - nikitabobko/tap/aerospace

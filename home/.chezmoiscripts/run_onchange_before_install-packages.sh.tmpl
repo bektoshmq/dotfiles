@@ -1,0 +1,52 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Installs system packages from .chezmoidata/packages.yaml. The lists are
+# rendered into this script, so chezmoi re-runs it when they change.
+set -e
+{{- if eq .chezmoi.os "linux" }}
+{{- $pacman := .packages.linux.pacman }}
+{{- $aur := .packages.linux.aur }}
+pacman_pkgs="{{ concat ($pacman.all | default list) (get $pacman .machine | default list) | join " " }}"
+aur_pkgs="{{ concat ($aur.all | default list) (get $aur .machine | default list) | join " " }}"
+
+if ! command -v pacman >/dev/null 2>&1; then
+  echo "pacman not found; install these yourself: $pacman_pkgs $aur_pkgs" >&2
+  exit 0
+fi
+
+# pacman -T prints only what isn't installed yet, counting packages that
+# provide the name (e.g. Omarchy's 1password-beta satisfies 1password).
+missing=$(pacman -T $pacman_pkgs || true)
+if [ -n "$missing" ]; then
+  echo "Installing with pacman: $missing"
+  sudo pacman -S --needed --noconfirm $missing
+fi
+
+missing=$(pacman -T $aur_pkgs || true)
+if [ -n "$missing" ]; then
+  if command -v yay >/dev/null 2>&1; then
+    echo "Installing from AUR: $missing"
+    yay -S --needed --noconfirm $missing
+  else
+    echo "No AUR helper (yay) found; install these from AUR yourself: $missing" >&2
+  fi
+fi
+{{- else if eq .chezmoi.os "darwin" }}
+{{- $brew := .packages.darwin.brew }}
+{{- $cask := .packages.darwin.cask }}
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Homebrew not found; install it from https://brew.sh, then run chezmoi apply again." >&2
+  exit 0
+fi
+
+brew bundle --file=- <<'BREWFILE'
+{{- range concat ($brew.all | default list) (get $brew .machine | default list) }}
+brew {{ . | quote }}
+{{- end }}
+{{- range concat ($cask.all | default list) (get $cask .machine | default list) }}
+cask {{ . | quote }}
+{{- end }}
+BREWFILE
+{{- end }}
+{{ end -}}
