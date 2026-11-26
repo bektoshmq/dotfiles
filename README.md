@@ -10,7 +10,7 @@ Dev setup for Linux (Omarchy), macOS and Windows, managed with
 | `home/` | chezmoi source state (`.chezmoiroot`). Mirrors `$HOME`: `dot_config/nvim` → `~/.config/nvim`. |
 | `home/.chezmoiignore` | Which configs apply on which OS. |
 | `home/AppData/`, `home/Library/` | Per-OS `symlink_*` entries for apps that don't read `~/.config` there (Cursor). They point back at the single copy under `dot_config/`. |
-| `home/.chezmoidata/packages.yaml` | System packages per OS (winget, pacman/AUR, Homebrew): shells, mise, GUI apps, fonts. |
+| `home/.chezmoidata/packages.yaml` | System packages per OS (winget, pacman, Homebrew): shells, mise, eza. Apps and fonts come from their vendors. |
 | `home/.chezmoiscripts/` | Scripts chezmoi runs on apply: package installs, Windows env vars, Cursor extensions, MSI helper build. |
 | `home/dot_config/mise/config.toml` | Languages and CLI tools, the same list on every OS. |
 | `scripts/` | Manual helpers (Windows kanata launcher). |
@@ -36,7 +36,8 @@ mise install     # languages and CLI tools; open a new terminal first
 ```
 
 `chezmoi apply` first installs the system packages for that OS (Nushell, mise,
-eza, GUI apps, fonts), then places the configs. It only installs what's
+eza), then places the configs. Apps and fonts are installed by hand from their
+vendors (see `packages.yaml`). It only installs what's
 missing and never uninstalls anything. Editing `packages.yaml` makes the next
 `chezmoi apply` install the new entries.
 

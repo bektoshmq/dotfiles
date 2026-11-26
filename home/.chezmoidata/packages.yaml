@@ -1,5 +1,10 @@
-# System packages: things mise doesn't manage (shells, mise itself, GUI apps,
-# fonts). Dev tools and languages live in dot_config/mise/config.toml.
+# System packages: command-line things mise doesn't manage (shells, mise
+# itself). Dev tools and languages live in dot_config/mise/config.toml.
+#
+# Only install routes the tool's own docs list. Apps and fonts are installed
+# by hand from their vendors (Cursor, 1Password, Ghostty, Obsidian, OrbStack,
+# AeroSpace, OpenRGB, kanata, JetBrainsMono Nerd Font), since their package
+# manager entries are mostly community-maintained.
 #
 # chezmoi installs these before applying files
 # (.chezmoiscripts/run_onchange_before_install-packages.*) and re-runs the
@@ -16,14 +21,8 @@ packages:
         - jdx.mise
         - Nushell.Nushell
         - eza-community.eza
-        - DEVCOM.JetBrainsMonoNerdFont
-        - Anysphere.Cursor
-        - AgileBits.1Password
-        # Add LLVM.LLVM / BrechtSanders.WinLibs.POSIX.UCRT when C/C++ work
-        # needs them; the windows-user-env script picks them up if present.
 
   linux:
-    # Omarchy already ships many of these; installed ones are skipped.
     pacman:
       all:
         - git
@@ -31,18 +30,9 @@ packages:
         - fish
         - mise
         - eza
-        - ttf-jetbrains-mono-nerd
-        - obsidian
       desktop:
-        - openrgb
-        # Needed to build the MSI RGB helper.
+        # Library the MSI RGB helper is built against.
         - hidapi
-    aur:
-      all:
-        - 1password
-        - cursor-bin
-      laptop:
-        - kanata-bin
 
   darwin:
     brew:
@@ -52,13 +42,3 @@ packages:
         - fish
         - mise
         - eza
-      laptop:
-        - kanata
-    cask:
-      all:
-        - ghostty
-        - cursor
-        - 1password
-        - font-jetbrains-mono-nerd-font
-        - orbstack
-        - nikitabobko/tap/aerospace
