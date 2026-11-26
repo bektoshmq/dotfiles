@@ -39,6 +39,3 @@ claude = "latest"
 codex = "latest"
 # Cursor ships no Windows build of the agent package, and the postinstall uses ln.
 cursor-agent = { version = "latest", os = ["linux", "macos"], bin_path = "bin", strip_components = "0", url = 'https://downloads.cursor.com/lab/{{ version }}/{{ os(macos="darwin") }}/{{ arch(arm64="arm64", x64="x64") }}/agent-cli-package.tar.gz', version_list_url = "https://cursor.com/install", version_regex = 'downloads\.cursor\.com/lab/([0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]+)/', postinstall = 'mkdir -p "$MISE_TOOL_INSTALL_PATH/bin" && ln -sfn ../dist-package/cursor-agent "$MISE_TOOL_INSTALL_PATH/bin/cursor-agent"' }
-
-[settings.upgrade]
-auto_prune = false
