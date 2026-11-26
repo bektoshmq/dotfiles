@@ -1,35 +1,5 @@
 # Known Issues
 
-## WezTerm + Nushell on Windows scrolls on each keypress
-
-Date: 2026-03-07
-
-Symptoms:
-- Typing in Nushell inside WezTerm pushes prior content upward.
-- A large empty gap appears above the current prompt.
-- This does not reproduce in Windows Terminal.
-- The issue still reproduces with bare `nu` and no user config.
-
-Cause:
-- Nushell shell integration via `osc133` interacts badly with WezTerm on Windows.
-- This appears to be a known upstream combo issue related to prompt repainting.
-
-Fix:
-- In [config.nu](../home/dot_config/nushell/config.nu), set:
-  ```nu
-  $env.config.shell_integration.osc133 = false
-  ```
-
-Notes:
-- This was not caused by Starship.
-- Starship was a separate setup issue.
-- `starship prompt` worked, but prompt takeover did not until the active Starship setup was moved directly into `config.nu`.
-- Passing `--config` and `--env-config` to Nushell does not relocate Nushell's default config root or autoload directories.
-- For this repo, the active Nushell prompt/integration logic currently lives directly in [config.nu](../home/dot_config/nushell/config.nu) to avoid autoload ambiguity.
-
-References:
-- [WezTerm shell integration docs](https://wezterm.org/shell-integration.html)
-- [Nushell-related report mentioning continued scrolling with typing when osc133 is enabled](https://gitea.starconnect.ch/Public/nushell/commits/commit/4ab2c3238acdc8f4ef1987522b5edb37a78f83e8/crates/nu-cli#L378)
 ## Nushell + mise on Windows fails in IR mode when loaded from `%APPDATA%`
 
 Date: 2026-03-07
@@ -41,7 +11,7 @@ Symptoms:
   block is missing compiled representation
   ```
 - The traceback points at `%APPDATA%\nushell\vendor\autoload\mise.nu`.
-- This can surface in Zed as `Failed to load environment variables`.
+- Editors that load the shell environment can surface it as a startup failure.
 - Running Nushell with explicit config flags works:
   ```powershell
   nu --config "D:\dotfiles\nushell\config.nu" --env-config "D:\dotfiles\nushell\env.nu"
@@ -64,14 +34,12 @@ Repro:
   ```
 
 What was ruled out:
-- Not a Zed-specific problem. Zed was only surfacing the startup failure.
 - Not just a symlink problem. The issue persisted after replacing `%APPDATA%\nushell` with a real copied directory.
 - Not a simple syntax error in `mise.nu`. The generated module parses and can be loaded in non-interactive checks.
 
 Current workaround:
 - Do not rely on bare `nu` if this matters in a given app/session.
 - Launch Nushell with explicit `--config` and `--env-config` paths that point at the repo copy.
-- For Zed specifically, do not force Nushell as the builtin terminal shell for now, because Zed's env-loading path is sensitive to this startup failure.
 
 Notes:
 - The active `mise` import is in [config.nu](../home/dot_config/nushell/config.nu).
@@ -117,26 +85,3 @@ References:
 - [Omarchy PR #14991: Window Transparency / Glassy (4.5 milestone)](https://github.com/omacom/omarchy/pull/14991)
 - [Hyprland issue #16508: no blur behind GTK 4.24.x apps](https://github.com/hyprwm/Hyprland/issues/16508)
 
-## Ghostty won't open from the launcher after systemd 262
-
-Date: 2026-10-19
-
-Symptoms:
-- Launching Ghostty from the Omarchy launcher (Alt+Space) does nothing when no Ghostty is already running.
-- `journalctl --user -u app-com.mitchellh.ghostty.service` shows:
-  ```text
-  Main process ... lacks handler for reload signal USR2, refusing service startup.
-  Failed with result 'protocol'.
-  ```
-
-Cause:
-- The desktop entry is `DBusActivatable=true`, so the launcher starts `app-com.mitchellh.ghostty.service`, which is `Type=notify-reload` with `ReloadSignal=SIGUSR2`.
-- systemd 262 now refuses to start a `notify-reload` service whose main process has no handler for the reload signal when it reports READY. Ghostty 1.3.1 doesn't install one in time.
-
-Fix (temporary):
-- Drop-in [systemd262.conf](../systemd/user/app-com.mitchellh.ghostty.service.d/systemd262.conf), symlinked into `~/.config/systemd/user/app-com.mitchellh.ghostty.service.d/`, sets `Type=notify`.
-- Config reload still works because `omarchy restart terminal` sends `killall -SIGUSR2 ghostty` itself and doesn't go through systemd.
-
-Removal:
-- Once a Ghostty or systemd update fixes this, delete the drop-in and the symlink, then run `systemctl --user daemon-reload`.
-- To check: `systemd-run --user --unit=gt -p Type=notify-reload -p ReloadSignal=SIGUSR2 ghostty --gtk-single-instance=true --initial-window=false --class=com.example.gt`. If it starts, the workaround is no longer needed. Stop it with `systemctl --user stop gt`.

@@ -1,17 +1,42 @@
+# Single tool list for every machine. Tools that don't exist (or aren't
+# wanted) on an OS carry `os = [...]`; mise skips them elsewhere.
+# Valid os values: "linux", "macos", "windows".
+
 [tools]
+# Languages and runtimes
 bun = "latest"
-chezmoi = "latest"
-claude = "latest"
-codex = "latest"
-cursor-agent = { version = "latest", bin_path = "bin", strip_components = "0", url = 'https://downloads.cursor.com/lab/{{ version }}/{{ os(macos="darwin") }}/{{ arch(arm64="arm64", x64="x64") }}/agent-cli-package.tar.gz', version_list_url = "https://cursor.com/install", version_regex = 'downloads\.cursor\.com/lab/([0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]+)/', postinstall = 'mkdir -p "$MISE_TOOL_INSTALL_PATH/bin" && ln -sfn ../dist-package/cursor-agent "$MISE_TOOL_INSTALL_PATH/bin/cursor-agent"' }
-gh = "latest"
 go = "latest"
 node = "latest"
 python = "latest"
-# rust = "latest"
-# Managed outside mise so Cargo/rustup data and build-heavy Rust artifacts can live on D:\ explicitly.
-usage = "latest"
+# rustup-based; honours RUSTUP_HOME/CARGO_HOME (D:\ on the Windows dev drive).
+rust = "latest"
 uv = "latest"
+
+# CLI tools
+ast-grep = "latest"
+bat = "latest"
+chezmoi = "latest"
+delta = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+glow = "latest"
+jq = "latest"
+lazygit = "latest"
+neovim = "latest"
+ripgrep = "latest"
+starship = "latest"
+tree-sitter = "latest"
+usage = "latest"
+zoxide = "latest"
+# Linux and macOS get make from the system toolchain.
+make = { version = "latest", os = ["windows"] }
+
+# AI tools
+claude = "latest"
+codex = "latest"
+# Cursor ships no Windows build of the agent package, and the postinstall uses ln.
+cursor-agent = { version = "latest", os = ["linux", "macos"], bin_path = "bin", strip_components = "0", url = 'https://downloads.cursor.com/lab/{{ version }}/{{ os(macos="darwin") }}/{{ arch(arm64="arm64", x64="x64") }}/agent-cli-package.tar.gz', version_list_url = "https://cursor.com/install", version_regex = 'downloads\.cursor\.com/lab/([0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]+)/', postinstall = 'mkdir -p "$MISE_TOOL_INSTALL_PATH/bin" && ln -sfn ../dist-package/cursor-agent "$MISE_TOOL_INSTALL_PATH/bin/cursor-agent"' }
 
 [settings.upgrade]
 auto_prune = false

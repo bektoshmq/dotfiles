@@ -1,7 +1,7 @@
 if type -q fzf
     fzf --fish | source
     
-    # Unbind default Ctrl+T (used by sesh-launcher)
+    # Unbind default Ctrl+T; Ctrl+F below opens the file widget instead
     bind --erase \ct
     bind -M insert --erase \ct
     

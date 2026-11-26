@@ -3,11 +3,8 @@
 
 {{ if ne .chezmoi.os "linux" }}
 .config/Cursor
-.config/evremap
 .config/hypr
 .config/omarchy
-.config/systemd
-.config/voxtype
 # Points at Omarchy's generated theme, which only exists on Omarchy.
 .config/nvim/lua/plugins/theme.lua
 {{ end }}
@@ -18,14 +15,12 @@ Library
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}
-.bashrc
 .config/fish
 .config/ghostty
-.config/kitty
-.config/tmux
-# Zed reads %APPDATA%\Zed on Windows; see AppData/Roaming/Zed.
-.config/zed
 {{ else }}
 AppData
 Documents
 {{ end }}
+
+# Source for a helper that .chezmoiscripts builds into ~/.local/bin.
+.config/omarchy/openrgb

@@ -1,0 +1,19 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+# Builds the MSI motherboard RGB helper that the Omarchy openrgb theme hook
+# calls. chezmoi re-runs this whenever the source changes:
+# source sha256 {{ include "dot_config/omarchy/openrgb/omarchy-msi-rgb-save.c" | sha256sum }}
+set -euo pipefail
+
+src={{ joinPath .chezmoi.sourceDir "dot_config/omarchy/openrgb/omarchy-msi-rgb-save.c" | quote }}
+out="$HOME/.local/bin/omarchy-msi-rgb-save"
+
+if ! command -v cc >/dev/null || ! pkg-config --exists hidapi-hidraw; then
+  echo "omarchy-msi-rgb-save: skipped (needs a C compiler and hidapi)" >&2
+  exit 0
+fi
+
+mkdir -p "$(dirname "$out")"
+cc -O2 -Wall -o "$out" "$src" $(pkg-config --cflags --libs hidapi-hidraw)
+echo "omarchy-msi-rgb-save: built $out"
+{{ end -}}

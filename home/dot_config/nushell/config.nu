@@ -194,4 +194,3 @@ source themes/rose_pine.nu
 # Completions
 source completions/git.nu
 source completions/go.nu
-source completions/zellij.nu

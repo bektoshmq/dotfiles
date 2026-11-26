@@ -8,9 +8,6 @@ return {
     picker = {
       layout = {
         preset = function()
-          if vim.g.neovide then
-            return "ivy_split"
-          end
           return vim.o.columns >= 120 and "default" or "vertical"
         end,
       },

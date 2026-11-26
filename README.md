@@ -9,7 +9,7 @@ Dev setup for Linux (Omarchy), macOS and Windows, managed with
 |---|---|
 | `home/` | chezmoi source state (`.chezmoiroot`). Mirrors `$HOME`: `dot_config/nvim` → `~/.config/nvim`. |
 | `home/.chezmoiignore` | Which configs apply on which OS. |
-| `home/AppData/`, `home/Library/` | Per-OS `symlink_*` entries for apps that don't read `~/.config` there (Cursor, Zed). They point back at the single copy under `dot_config/`. |
+| `home/AppData/`, `home/Library/` | Per-OS `symlink_*` entries for apps that don't read `~/.config` there (Cursor). They point back at the single copy under `dot_config/`. |
 | `scripts/` | Manual helpers that aren't config files (Windows env setup, kanata launcher, Cursor extensions). |
 | `docs/` | Notes and known issues. |
 

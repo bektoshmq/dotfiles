@@ -60,7 +60,6 @@ $pathEntries = @(
   "C:\Program Files\LLVM\bin",
   $winlibsBin,
   $vsLlvmBin,
-  "D:\clones\Odin",
   "D:\.cargo\bin",
   (Join-Path $env:USERPROFILE ".cargo\bin"),
   "D:\go\bin",
