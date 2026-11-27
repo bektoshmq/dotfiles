@@ -2,6 +2,11 @@
 # wanted) on an OS carry `os = [...]`; mise skips them elsewhere.
 # Valid os values: "linux", "macos", "windows".
 
+[settings]
+# Honour a repo's rust-toolchain.toml instead of exporting the global
+# RUSTUP_TOOLCHAIN over it.
+idiomatic_version_file_enable_tools = ["rust"]
+
 [tools]
 # Languages and runtimes
 bun = "latest"
