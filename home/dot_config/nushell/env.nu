@@ -45,8 +45,16 @@ if (which mise | is-not-empty) {
   # `mise activate nu` is a module (its `mise` wrapper is `export def main`),
   # so it has to be `use`d rather than sourced.
   let mise_module = ($nu.data-dir | path join "mise.nu")
-  # mise still emits `str upcase`, deprecated since Nushell 0.114.
-  ^mise activate nu | str replace --all 'str upcase' 'str uppercase' | save -f $mise_module
+  # mise still emits `str upcase`, deprecated since Nushell 0.114, and a
+  # completer taking the legacy positional `context`; Nushell now binds
+  # completer parameters by name, and `buffer` replaces `context`.
+  (
+    ^mise activate nu
+    | str replace --all 'str upcase' 'str uppercase'
+    | str replace '"nu-complete mise" [context: string]' '"nu-complete mise" [buffer: string]'
+    | str replace '--line $context' '--line $buffer'
+    | save -f $mise_module
+  )
   $"use '($mise_module)'\n" | save -f $mise_autoload
 } else {
   rm -f $mise_autoload
