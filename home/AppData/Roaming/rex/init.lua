@@ -96,5 +96,3 @@ rex.action{
     return { block_id = result.block_ids[1] }
   end,
 }
-
-rex.bind("alt+[BracketLeft]", "scrollback")
