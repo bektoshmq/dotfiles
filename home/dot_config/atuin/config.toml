@@ -1,0 +1,27 @@
+# Atuin: shell history in SQLite, searched with Ctrl+R in Nushell, fish and
+# PowerShell. Up arrow is left to each shell (`--disable-up-arrow` in the
+# shell init). Full reference: https://docs.atuin.sh/configuration/config/
+#
+# Sync is off until you run `atuin register` / `atuin login`.
+
+# Search UI
+style = "compact"
+inline_height = 20
+show_preview = true
+# Enter puts the command on the prompt to edit; Tab does the same.
+enter_accept = false
+# Start the search in vim insert mode, like the shells' vi mode.
+keymap_mode = "vim-insert"
+
+# Fuzzy search across all history; Ctrl+R in the search cycles the filter.
+search_mode = "fuzzy"
+filter_mode = "global"
+# Inside a git repo, the filter cycle gains a "workspace" mode: history
+# from anywhere in that repo.
+workspaces = true
+
+# Don't phone home on every start; mise updates atuin.
+update_check = false
+
+# Keep secrets (AWS keys, GitHub tokens, ...) out of history.
+secrets_filter = true

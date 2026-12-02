@@ -1,4 +1,4 @@
-# mise puts its tools (starship, zoxide, ...) on PATH for this session.
+# mise puts its tools (starship, zoxide, atuin, ...) on PATH for this session.
 $mise = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\mise.exe'
 if (Test-Path -LiteralPath $mise) {
   (& $mise env -s pwsh) | Out-String | Invoke-Expression
@@ -10,6 +10,9 @@ if (Get-Command starship -ErrorAction SilentlyContinue) {
 }
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
   Invoke-Expression (& { (zoxide init powershell | Out-String) })
+}
+if (Get-Command atuin -ErrorAction SilentlyContinue) {
+  atuin init powershell --disable-up-arrow | Out-String | Invoke-Expression
 }
 
 Set-PSReadLineKeyHandler -Chord 'Ctrl+u' -Function BackwardKillLine

@@ -19,6 +19,7 @@ uv = "latest"
 
 # CLI tools
 ast-grep = "latest"
+atuin = "latest"
 bat = "latest"
 chezmoi = "latest"
 delta = "latest"

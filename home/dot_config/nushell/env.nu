@@ -66,3 +66,11 @@ if (which zoxide | is-not-empty) {
 } else {
   rm -f $zoxide_autoload
 }
+
+# atuin: Ctrl+R opens shell history search; Up keeps Nushell's own history.
+let atuin_autoload = ($vendor_autoload | path join "atuin.nu")
+if (which atuin | is-not-empty) {
+  ^atuin init nu --disable-up-arrow | save -f $atuin_autoload
+} else {
+  rm -f $atuin_autoload
+}
