@@ -17,6 +17,10 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "raindrop@synced": false
+  },
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
   }
 }
