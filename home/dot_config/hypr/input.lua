@@ -19,14 +19,16 @@ for _, name in ipairs({ "apple-inc.-magic-trackpad", "apple-inc.-magic-trackpad-
     tap_to_click = false, -- only a physical press clicks
     clickfinger_behavior = true, -- two-finger press = right click
     natural_scroll = true,
-    scroll_factor = 0.15,
+    scroll_factor = 0.1,
     sensitivity = 0.4,
   })
 end
 
 -- Apps that scroll slower than the browser at the trackpad's scroll factor.
--- scroll_touchpad replaces the scroll factor for that window.
+-- scroll_touchpad replaces the scroll factor for that window. Ghostty is
+-- scaled down with the trackpad (Omarchy gives it 0.2); Telegram stays at 0.4.
 o.window("org.telegram.desktop", { scroll_touchpad = 0.4 })
+o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.13 })
 
 -- Make workspace swipes commit like macOS: a short flick or a small drag is
 -- enough, instead of having to drag past the halfway point.
