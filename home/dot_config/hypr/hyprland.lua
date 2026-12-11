@@ -10,6 +10,10 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- keeping core window-manager bindings:
 -- omarchy_preinstalled_bindings = false
 
+-- Disable Omarchy's default touchpad gestures; hypr/input.lua defines the
+-- full set, and the defaults would otherwise shadow it.
+omarchy_default_gestures = false
+
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 
