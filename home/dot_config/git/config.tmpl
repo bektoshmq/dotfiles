@@ -1,0 +1,51 @@
+# See https://git-scm.com/docs/git-config
+# A template so the 1Password signer path fits each OS; edit it here and run
+# `chezmoi apply`.
+
+[user]
+	name = Bektosh Madaminov
+	email = bektosh.mq@gmail.com
+	# The "GitHub (bektoshmq)" key in 1Password; its agent does the signing.
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICFSfm4tSMNCamO3a0Pq2YY7VvN7h2IO9i7K3c9GrfWT
+
+[gpg]
+	format = ssh
+[gpg "ssh"]
+{{- if eq .chezmoi.os "darwin" }}
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+{{- else if eq .chezmoi.os "windows" }}
+	program = {{ joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8/op-ssh-sign.exe" | replace "\\" "/" }}
+{{- else }}
+	program = /opt/1Password/op-ssh-sign
+{{- end }}
+	# Lets `git log --show-signature` verify these signatures locally.
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgsign = true
+	verbose = true           # Include diff comment in commit message template
+[tag]
+	gpgsign = true
+	sort = -version:refname  # Sort version numbers as you would expect
+
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
+[init]
+	defaultBranch = master
+[pull]
+	rebase = true            # Rebase (instead of merge) on pull
+[push]
+	autoSetupRemote = true   # Automatically set upstream branch on push
+[diff]
+	algorithm = histogram    # Clearer diffs on moved/edited lines
+	colorMoved = plain       # Highlight moved blocks in diffs
+	mnemonicPrefix = true    # More intuitive refs in diff output
+[column]
+	ui = auto                # Output in columns when possible
+[branch]
+	sort = -committerdate    # Sort branches by most recent commit first
+[rerere]
+	enabled = true           # Record and reuse conflict resolutions
+	autoupdate = true        # Apply stored conflict resolutions automatically
