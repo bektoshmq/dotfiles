@@ -29,5 +29,22 @@ require("hypr.autostart")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- My blur, set after the toggles: Omarchy's glassy toggles load a preset
+-- (size 4, 2 passes) that would otherwise replace it.
+hl.config({
+  decoration = {
+    blur = {
+      enabled = true,
+      size = 8,
+      passes = 3,
+      brightness = 0.85,
+      contrast = 0.90,
+      noise = 0.02,
+      special = false,
+      popups = false,
+    },
+  },
+})
+
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })

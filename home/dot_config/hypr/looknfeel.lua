@@ -11,16 +11,7 @@ hl.config({
     inactive_opacity = 1.0,
     fullscreen_opacity = 1.0,
 
-    blur = {
-      enabled = true,
-      size = 8,
-      passes = 3,
-      brightness = 0.85,
-      contrast = 0.90,
-      noise = 0.02,
-      special = false,
-      popups = false,
-    },
+    -- Blur lives at the end of hyprland.lua so Omarchy toggles cannot override it.
   },
 })
 
@@ -35,6 +26,7 @@ o.window(".*", { opacity = "1.0 override 1.0 override 1.0 override" })
 
 -- Match Ghostty's 0.82 transparency while using the global backdrop blur.
 o.window("^md\\.obsidian\\.Obsidian$", { opacity = "0.82 override 0.82 override 0.82 override" })
+-- Grok Build (formerly Cursor) keeps its old window class.
 o.window("^cursor$", { opacity = "0.82 override 0.82 override 0.82 override" })
 o.window("^chatgpt$", { opacity = "0.82 override 0.82 override 0.82 override" })
 o.window("^inkdrop$", { opacity = "0.82 override 0.82 override 0.82 override" })
