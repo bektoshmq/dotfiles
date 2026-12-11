@@ -1,0 +1,16 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+# Installs the third-party Omarchy shell plugins that shell.json puts on the
+# bar. Plugins live in ~/.config/omarchy/plugins as git clones, so they are
+# installed here rather than tracked; `omarchy plugin update` keeps them current.
+# Edit the list to add one; chezmoi re-runs this script when it changes.
+command -v omarchy >/dev/null 2>&1 || { echo "omarchy not found; skipping shell plugins" >&2; exit 0; }
+
+install() { # <id> <git-url>
+  [ -d "$HOME/.config/omarchy/plugins/$1" ] && return 0
+  omarchy plugin add "$2" --yes
+}
+
+# Spaces: workspace switcher with app icons, in place of omarchy.workspaces.
+install tornikegomareli.spaces https://github.com/tornikegomareli/omarchy-spaces.git
+{{ end -}}
