@@ -1,4 +1,4 @@
-# Claude Code status line: model · effort │ ctx tokens/size (%) │ 5h % · wk % │ branch
+# Claude Code status line: model · effort │ ctx tokens/size (%) │ 5h % · wk % │ dir · branch
 # Groups are split by a dim │, parts inside a group by ·. A part or group with
 # no data is left out. Wired up in ~/.claude/settings.json (statusLine), which
 # runs `nu --stdin` so the session JSON arrives as $in.
@@ -54,9 +54,15 @@ def main [] {
 
   let dir = ($s.workspace?.current_dir? | default ".")
   let branch = (do { ^git --no-optional-locks -C $dir symbolic-ref --short -q HEAD } | complete | get stdout | str trim)
-  let branch_group = if $branch != "" { color 32 $branch }
+  # Directory, with the home folder shortened to ~, then the git branch.
+  let home = $env.HOME
+  let short_dir = if $dir == $home { "~" } else if ($dir | str starts-with $"($home)/") { $dir | str replace $home "~" } else { $dir }
+  let place_group = [
+    (color 34 $short_dir)
+    (if $branch != "" { color 32 $branch })
+  ] | compact | str join $part_sep
 
-  [$model_group $ctx_group $limits_group $branch_group]
+  [$model_group $ctx_group $limits_group $place_group]
   | compact --empty
   | str join $group_sep
   | print --no-newline $in
