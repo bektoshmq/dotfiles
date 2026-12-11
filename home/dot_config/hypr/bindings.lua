@@ -21,7 +21,17 @@ o.bind("SUPER + SHIFT + L", "Swap window to the right", hl.dsp.window.swap({ dir
 -- Drop the Google Maps webapp shortcut.
 hl.unbind("SUPER + SHIFT + S") -- Was: Google Maps.
 
--- Keep Super+Space unused and move the menus to Alt+Space.
+-- Dictation: Omarchy's keys clash with the menus below, so toggle it on Super+D
+-- and push-to-talk on F24, which the K2 HE sends from Fn+M (same key for Hex
+-- on Windows).
+hl.unbind("ALT + SPACE") -- Was: Toggle dictation.
+hl.unbind("ALT + Alt_R") -- Was: Push-to-talk dictation.
+if o.dictation_installed() then
+  o.bind("SUPER + D", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F24", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop", { ignore_mods = true })
+end
+
+-- Super+Space is awkward on the custom keyboard; move the menus to Alt+Space.
 hl.unbind("SUPER + SPACE") -- Was: Omarchy menu.
 o.bind("ALT + SPACE", "Apps menu", "omarchy-menu toggle apps")
 o.bind("ALT + SHIFT + SPACE", "Omarchy menu", "omarchy-menu toggle root")
