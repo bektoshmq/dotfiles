@@ -1,6 +1,11 @@
 # Dynamic theme colors
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
+# Shell: Nushell in the terminal, while the login shell stays bash. nu comes
+# from the system package manager (pacman/Homebrew), so it is on PATH before
+# mise is activated.
+command = nu
+
 # Font
 font-family = "JetBrainsMono Nerd Font"
 font-style = Regular
@@ -13,9 +18,9 @@ window-padding-y = 14
 background-opacity = 0.82
 # Keep TUI-painted cells translucent too (tmux, Neovim, etc.).
 background-opacity-cells = true
-# TEMPORARY: restores Hyprland blur under GTK 4.24, see docs/known-issues.md.
-# Remove this line and glass.css once Omarchy 4.5 ships Glassy windows.
-gtk-custom-css = ~/.config/ghostty/glass.css
+# Ask Hyprland to blur behind the window: GTK requests blur only under a CSS
+# backdrop-filter. Omarchy ships this file; the ? skips it where it is missing.
+gtk-custom-css = ?/usr/share/omarchy/default/gtk/glass.css
 confirm-close-surface = false
 resize-overlay = never
 gtk-toolbar-style = flat
@@ -35,6 +40,8 @@ keybind = control+insert=copy_to_clipboard
 keybind = shift+enter=csi:13;2u
 # Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
 keybind = alt+shift+enter=csi:13;4u
+# Pass Ctrl+Enter through to the program instead of toggling fullscreen.
+keybind = ctrl+enter=unbind
 keybind = super+control+shift+alt+arrow_down=resize_split:down,100
 keybind = super+control+shift+alt+arrow_up=resize_split:up,100
 keybind = super+control+shift+alt+arrow_left=resize_split:left,100
