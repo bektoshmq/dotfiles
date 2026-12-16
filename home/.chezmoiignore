@@ -21,6 +21,8 @@ Library
 {{ else }}
 AppData
 Documents
+.local/bin/sync-desktop-theme.ps1
+.config/raycast/scripts/sync-desktop-theme.ps1
 {{ end }}
 
 # Machine type, from `chezmoi init` (see .chezmoi.toml.tmpl).
