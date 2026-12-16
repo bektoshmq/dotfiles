@@ -13,4 +13,9 @@ install() { # <id> <git-url>
 
 # Spaces: workspace switcher with app icons, in place of omarchy.workspaces.
 install tornikegomareli.spaces https://github.com/tornikegomareli/omarchy-spaces.git
+
+# Glucose: Nightscout CGM reading in the bar. The repo is private, so this
+# clones over SSH with the 1Password agent; set the Nightscout URL and API
+# secret in the widget's settings afterwards.
+install bektoshmq.glucose git@github.com:bektoshmq/glucose-omarchy.git
 {{ end -}}
