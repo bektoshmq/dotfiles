@@ -158,6 +158,18 @@ $env.config.keybindings ++= [
       ]
     }
   }
+  {
+    # Rex: a scratchpad in a floating Neovim; :w copies it. The Rex app
+    # can't bind init.lua actions yet, so the shell binds it.
+    name: "rex_scratchpad"
+    modifier: "alt"
+    keycode: "char_e"
+    mode: ["emacs" "vi_normal" "vi_insert"]
+    event: {
+      send: executehostcommand
+      cmd: "if 'REX_BLOCK' in $env { rex do scratchpad | ignore }"
+    }
+  }
 ]
 
 # Completions

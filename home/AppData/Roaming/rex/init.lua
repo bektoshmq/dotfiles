@@ -27,35 +27,9 @@ local function save_scrollback(block_id, path)
   f:close()
 end
 
-local function first_line(argv)
-  local r = rex.exec(argv, { timeout = 5 })
-  if r ~= nil and r.ok then
-    return (r.stdout:match("[^\r\n]+"))
-  end
-end
-
-local function exists(path)
-  local f = io.open(path, "rb")
-  if f == nil then return false end
-  f:close()
-  return true
-end
-
--- The Rex server's PATH doesn't include mise's tools, so ask mise for
--- Neovim's full path, falling back to its shim.
-local function find_nvim()
-  local local_app_data = os.getenv("LOCALAPPDATA") or ""
-  local candidates = {
-    first_line({ "where.exe", "nvim" }),
-    first_line({ "mise", "which", "nvim" }),
-    first_line({ local_app_data .. "\\Microsoft\\WinGet\\Links\\mise.exe", "which", "nvim" }),
-    local_app_data .. "\\mise\\shims\\nvim.exe",
-  }
-  for i = 1, 4 do
-    local path = candidates[i]
-    if path ~= nil and path ~= "" and exists(path) then return path end
-  end
-end
+-- mise's `latest` link always points to the installed Neovim, so start it
+-- directly: no lookup, and no shim (which adds ~0.4s to every start).
+local NVIM = os.getenv("LOCALAPPDATA") .. "\\mise\\installs\\neovim\\latest\\bin\\nvim.exe"
 
 rex.action{
   name        = "scrollback",
@@ -65,8 +39,6 @@ rex.action{
   keywords    = "copy mode select history vim float",
   run         = function(ctx)
     if ctx.block_id == nil then error("no focused pane", 0) end
-    local nvim = find_nvim()
-    if nvim == nil then error("nvim not found", 0) end
 
     local path = string.format("%s\\rex-scrollback-%d-%04d.txt",
       os.getenv("TEMP"), os.time(), math.random(0, 9999))
@@ -87,8 +59,57 @@ rex.action{
         options = {
           shell   = "none",
           -- Neovim deletes the snapshot when it quits; the pane closes with it.
-          command = { nvim, "-R", "+normal G",
+          command = { NVIM, "-R", "+normal G",
                       "+autocmd VimLeave * call delete('" .. path .. "')", path },
+        },
+      } },
+    }
+    if lerr ~= nil then os.remove(path); error(lerr, 0) end
+    return { block_id = result.block_ids[1] }
+  end,
+}
+
+-- Neovim runs this when the scratchpad opens: each :w copies the buffer to the
+-- clipboard (trailing newlines trimmed, so a paste into a shell doesn't run
+-- it), and quitting deletes the file. :q! leaves the clipboard as it was.
+local SCRATCH_LUA = [[
+local p = vim.fn.expand('%:p')
+vim.bo.filetype = 'text'
+vim.api.nvim_create_autocmd('BufWritePost', { buffer = 0, callback = function()
+  vim.fn.system({ 'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+    "Set-Clipboard -Value ([IO.File]::ReadAllText('" .. p .. "').TrimEnd())" })
+  vim.notify('Copied to clipboard')
+end })
+vim.api.nvim_create_autocmd('VimLeave', { callback = function() os.remove(p) end })
+]]
+
+rex.action{
+  name        = "scratchpad",
+  title       = "Open Scratchpad in Neovim",
+  description = "Open an empty Neovim scratchpad in a floating pane. Saving copies the text to the clipboard.",
+  category    = "Pane",
+  keywords    = "clipboard edit paste vim float scratch notes",
+  run         = function(ctx)
+
+    local path = string.format("%s\\rex-scratch-%d-%04d.txt",
+      os.getenv("TEMP"), os.time(), math.random(0, 9999))
+
+    local window
+    if ctx.block_id ~= nil then
+      local placed = rex.session.describe_block{ block_id = ctx.block_id }
+      if placed ~= nil and placed.block ~= nil then window = placed.block.window_id end
+    end
+
+    local result, lerr = rex.session.new_layer{
+      window_id = window,
+      bounds    = { 0.15, 0.15, 0.7, 0.7 },
+      focus     = true,
+      layout    = { block = {
+        flavor  = SHELL_FLAVOR,
+        label   = "Scratchpad",
+        options = {
+          shell   = "none",
+          command = { NVIM, "+lua " .. SCRATCH_LUA, path },
         },
       } },
     }
