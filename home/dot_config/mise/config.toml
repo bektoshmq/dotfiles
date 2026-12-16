@@ -6,6 +6,10 @@
 # Honour a repo's rust-toolchain.toml instead of exporting the global
 # RUSTUP_TOOLCHAIN over it.
 idiomatic_version_file_enable_tools = ["rust"]
+# `mise activate` would otherwise put the shims dir first on PATH, so every
+# starship/atuin/zoxide call in the shell goes through a shim that starts
+# mise (~0.4s on a Windows console) before the real tool: 1-2s per prompt.
+activate_shims = false
 
 [tools]
 # Languages and runtimes
