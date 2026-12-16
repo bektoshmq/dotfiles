@@ -63,6 +63,12 @@
           "id": "omarchy.tray"
         },
         {
+          "id": "bektoshmq.glucose",
+          "nightscoutUrl": "",
+          "alertChange": true,
+          "units": "mmol"
+        },
+        {
           "id": "omarchy.tailscale"
         },
         {
