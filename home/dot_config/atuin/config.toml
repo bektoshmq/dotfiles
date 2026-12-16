@@ -13,9 +13,10 @@ enter_accept = false
 # Start the search in vim insert mode, like the shells' vi mode.
 keymap_mode = "vim-insert"
 
-# Fuzzy search across all history; Ctrl+R in the search cycles the filter.
+# Fuzzy search, starting with history from the current directory; Ctrl+R in
+# the search cycles to the other filters (global, host, session, ...).
 search_mode = "fuzzy"
-filter_mode = "global"
+filter_mode = "directory"
 # Inside a git repo, the filter cycle gains a "workspace" mode: history
 # from anywhere in that repo.
 workspaces = true
