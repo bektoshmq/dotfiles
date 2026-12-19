@@ -64,7 +64,6 @@
         },
         {
           "id": "bektoshmq.glucose",
-          "nightscoutUrl": "",
           "alertChange": true,
           "units": "mmol"
         },
