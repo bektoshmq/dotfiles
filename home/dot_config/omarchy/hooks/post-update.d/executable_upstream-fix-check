@@ -1,0 +1,57 @@
+#!/bin/bash
+
+# Tell me when an Omarchy update makes one of my local workarounds unnecessary.
+# Each check names a marker the workaround carries in my config and a pattern
+# that only shows up in the installed Omarchy code once the upstream fix ships.
+# A check runs only while its workaround is still in place, so taking one out
+# makes its check go quiet. Details for each are in docs/known-issues.md.
+#
+#   upstream-fix-check            notify for every workaround that can go
+#   upstream-fix-check --status   print the state of every check
+
+set -uo pipefail
+
+omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
+config=$HOME/.config
+
+# name | file with the workaround | marker in it | installed file | fix pattern
+# The pattern (an ERE) comes last, so it may contain "|".
+checks=(
+  "FALLBACK workspace shift (omacom/omarchy#16328)|$config/hypr/monitors.lua|fallback_guarded|$omarchy/default/hypr/monitor-workspaces.lua|\"FALLBACK\"|function vacate\("
+)
+
+notify() {
+  omarchy notification send -u normal -g 󰚰 "$1" "$2" 2>/dev/null ||
+    notify-send "$1" "$2" 2>/dev/null || true
+}
+
+status=0
+[[ ${1:-} == --status ]] && status=1
+
+for check in "${checks[@]}"; do
+  IFS='|' read -r name workaround marker installed pattern <<<"$check"
+
+  if ! grep -qF "$marker" "$workaround" 2>/dev/null; then
+    (( status )) && echo "removed      $name"
+    continue
+  fi
+
+  if [[ ! -f $installed ]]; then
+    state="gone"
+    message="$installed no longer exists; check whether the workaround in $workaround still does anything."
+  elif grep -qE "$pattern" "$installed"; then
+    state="fixed"
+    message="The fix has shipped. Remove the workaround in $workaround (see docs/known-issues.md)."
+  else
+    (( status )) && echo "still needed $name"
+    continue
+  fi
+
+  if (( status )); then
+    echo "$state        $name: $message"
+  else
+    notify "Workaround can go: $name" "$message"
+  fi
+done
+
+exit 0

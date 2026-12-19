@@ -48,3 +48,48 @@ Notes:
 
 References:
 - [Nushell issue #15466](https://github.com/nushell/nushell/issues/15466)
+
+## Omarchy: workspaces shift up by one after the only monitor drops out
+
+Date: 2026-12-20
+
+Symptoms:
+- After the LG 5K (DP-3) wakes from sleep, every window ends up one workspace
+  higher: windows that were on 1–6 are on 2–7.
+- `~/.local/state/omarchy/monitors/workspaces` has a `1	FALLBACK` row.
+
+Cause:
+- The LG drops its DisplayPort link on wake, so for a moment there is no
+  monitor and Hyprland stands in a virtual `FALLBACK` output.
+- Omarchy's per-monitor workspaces (`default/hypr/monitor-workspaces.lua`)
+  treat `FALLBACK` as a real monitor, give it block 1 and renumber 1–6 to 11–16.
+- When the LG comes back, Hyprland has already started it on a new empty
+  workspace 1. The restore can't reuse number 1, so each workspace takes the
+  next number up.
+
+Current workaround:
+- [monitors.lua](../home/dot_config/hypr/monitors.lua) wraps
+  `o.workspaces.reconcile` so it does nothing while `FALLBACK` is the only
+  output. The same approach was reported to work in the upstream thread.
+- If it happens anyway, put the windows back with
+  `hyprctl dispatch 'hl.dsp.workspace.change_id({ workspace = "2", id = 1 })'`
+  and so on, lowest number first.
+
+Remove when:
+- Either upstream fix ships: #19641 (no block for `FALLBACK`) or #16349
+  (empty placeholder workspaces get out of the way on restore).
+- The post-update hook
+  [upstream-fix-check](../home/dot_config/omarchy/hooks/post-update.d/executable_upstream-fix-check)
+  sends a notification after `omarchy update` once the installed
+  `monitor-workspaces.lua` contains either fix. Run
+  `~/.config/omarchy/hooks/post-update.d/upstream-fix-check --status` to check
+  by hand.
+- To remove: delete the guard block at the end of `monitors.lua` and the
+  `"FALLBACK workspace shift"` entry in `upstream-fix-check`.
+
+References:
+- [omacom/omarchy#16328](https://github.com/omacom/omarchy/issues/16328)
+  (main issue), [#22530](https://github.com/omacom/omarchy/issues/22530)
+  (the single-monitor sleep/wake case)
+- Fix PRs: [#19641](https://github.com/omacom/omarchy/pull/19641),
+  [#16349](https://github.com/omacom/omarchy/pull/16349)
