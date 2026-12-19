@@ -14,6 +14,12 @@ install() { # <id> <git-url>
 # Spaces: workspace switcher with app icons, in place of omarchy.workspaces.
 install tornikegomareli.spaces https://github.com/tornikegomareli/omarchy-spaces.git
 
+# omacast: Raycast-style launcher on Alt+Space (see hypr/bindings.lua). Its own
+# installer builds the optional search helper and links the omacast CLI.
+if install typecraft.omacast https://github.com/typecraft-dev/oma-cast && [ ! -e "$HOME/.local/bin/omacast" ]; then
+  "$HOME/.config/omarchy/plugins/typecraft.omacast/bin/omacast" install
+fi
+
 # Glucose: Nightscout CGM reading in the bar. The repo is private, so this
 # clones over SSH with the 1Password agent; set the Nightscout URL and API
 # secret in the widget's settings afterwards.

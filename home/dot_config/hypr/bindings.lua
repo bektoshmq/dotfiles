@@ -32,8 +32,16 @@ if o.dictation_installed() then
 end
 
 -- Super+Space is awkward on the custom keyboard; move the menus to Alt+Space.
+-- Alt+Space is omacast (typecraft.omacast, installed by .chezmoiscripts), and
+-- the built-in apps menu stays on Super+Space as a fallback.
 hl.unbind("SUPER + SPACE") -- Was: Omarchy menu.
-o.bind("ALT + SPACE", "Apps menu", "omarchy-menu toggle apps")
+o.bind("ALT + SPACE", "omacast launcher", hl.dsp.global("omacast:toggle"), { submap_universal = true })
+o.bind("SUPER + SPACE", "Apps menu", "omarchy-menu toggle apps")
+-- omacast switches to this submap while open, so Super+J/K move through its
+-- results instead of focusing windows.
+hl.define_submap("omacast", function()
+  hl.bind("SUPER + F24", hl.dsp.no_op()) -- a submap needs one bind to exist
+end)
 o.bind("ALT + SHIFT + SPACE", "Omarchy menu", "omarchy-menu toggle root")
 
 -- Advantage360 Fn layer: this XKB map exposes its F13/F14 HID events under
