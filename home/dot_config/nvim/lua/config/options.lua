@@ -5,6 +5,9 @@
 vim.opt.relativenumber = true
 vim.g.autoformat = false
 vim.opt.guicursor = ""
+-- No colored bar across the cursor's row, whatever the theme. Only the line
+-- number of that row stays highlighted.
+vim.opt.cursorlineopt = "number"
 
 if vim.fn.has("win32") == 1 then
   if vim.fn.exepath("nu") ~= "" then
