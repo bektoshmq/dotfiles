@@ -1,57 +1,19 @@
 # Known Issues
 
-## Nushell + mise on Windows fails in IR mode when loaded from `%APPDATA%`
-
-Date: 2026-03-07
-
-Symptoms:
-- Running bare `nu` can fail on startup with:
-  ```text
-  Can't evaluate block in IR mode
-  block is missing compiled representation
-  ```
-- The traceback points at `%APPDATA%\nushell\vendor\autoload\mise.nu`.
-- Editors that load the shell environment can surface it as a startup failure.
-- Running Nushell with explicit config flags works:
-  ```powershell
-  nu --config "D:\dotfiles\nushell\config.nu" --env-config "D:\dotfiles\nushell\env.nu"
-  ```
-
-Cause:
-- Likely an upstream Nushell IR/runtime issue triggered by the generated `mise` Nushell integration.
-- The failure appears path-sensitive on Windows.
-- Loading the config through `%APPDATA%\nushell\...` fails, while loading the same config content through `D:\dotfiles\...` works.
-- The generated `mise.nu` module itself parses, but the failure appears when interactive startup/hook execution is involved.
-
-Repro:
-- Fails:
-  ```powershell
-  nu --config "C:\Users\bekto\AppData\Roaming\nushell\config.nu" --env-config "C:\Users\bekto\AppData\Roaming\nushell\env.nu"
-  ```
-- Works:
-  ```powershell
-  nu --config "D:\dotfiles\nushell\config.nu" --env-config "D:\dotfiles\nushell\env.nu"
-  ```
-
-What was ruled out:
-- Not just a symlink problem. The issue persisted after replacing `%APPDATA%\nushell` with a real copied directory.
-- Not a simple syntax error in `mise.nu`. The generated module parses and can be loaded in non-interactive checks.
-
-Current workaround:
-- Do not rely on bare `nu` if this matters in a given app/session.
-- Launch Nushell with explicit `--config` and `--env-config` paths that point at the repo copy.
-
-Notes:
-- The active `mise` import is in [config.nu](../home/dot_config/nushell/config.nu).
-- The generated file comes from [env.nu](../home/dot_config/nushell/env.nu).
-- This looks consistent with Nushell IR instability on current releases.
-
-References:
-- [Nushell issue #15466](https://github.com/nushell/nushell/issues/15466)
-
 ## Omarchy: workspaces shift up by one after the only monitor drops out
 
 Date: 2026-12-20
+
+Last checked: 2026-12-25 14:34 UTC
+
+Last result: Both upstream issues and both fix PRs are still open.
+
+Check:
+- `gh issue view 16328 -R omacom/omarchy --json state`
+- `gh issue view 22530 -R omacom/omarchy --json state`
+- `gh pr view 19641 -R omacom/omarchy --json state,mergedAt`
+- `gh pr view 16349 -R omacom/omarchy --json state,mergedAt`
+- On Omarchy, run `~/.config/omarchy/hooks/post-update.d/upstream-fix-check --status`.
 
 Symptoms:
 - After the LG 5K (DP-3) wakes from sleep, every window ends up one workspace
@@ -93,3 +55,77 @@ References:
   (the single-monitor sleep/wake case)
 - Fix PRs: [#19641](https://github.com/omacom/omarchy/pull/19641),
   [#16349](https://github.com/omacom/omarchy/pull/16349)
+
+## OpenCode Vim plugin 0.2.1 ignores `vim_insert_cursor_style` until patched in cache
+
+Date: 2026-12-25
+
+Last checked: 2026-12-25 14:34 UTC
+
+Last result: npm `latest` is still 0.2.1 and its tarball still lacks `vim_insert_cursor_style`; the cache patch is still needed.
+
+Check:
+- `opencode plugin check` and/or query the npm registry for `@leohenon/opencode-vim-plugin` latest.
+- Do not stop at the version number: confirm the published tarball or the installed cached `dist/tui.js` actually contains `vim_insert_cursor_style` (0.2.1 documented it without shipping it).
+- Check whether an update or reinstall has replaced `dist/tui.js` and removed the cache patch.
+
+Symptoms:
+- Setting `"vim_insert_cursor_style": "block"` in the plugin options in
+  `~/.config/opencode/cli.json` has no effect. The prompt still uses a thin
+  blinking line cursor in insert mode.
+- The option is documented in the plugin's README, and
+  `opencode plugin check` reports `@leohenon/opencode-vim-plugin 0.2.1 (current)`.
+
+Cause:
+- The cursor-style feature ([commit f232a01](https://github.com/leohenon/opencode-vim-plugin/commit/f232a01),
+  "feat: allow configuring the insert mode cursor style (#23)") is on `main`,
+  but the published npm tarball for `0.2.1` was built without it.
+- The installed `dist/tui.js` hardcodes
+  `editor.cursorStyle = { style: "line", blinking: true }` in
+  `applyCursorStyle()` and has no handling for `vim_insert_cursor_style` or
+  `vim_insert_cursor_blinking`.
+- OpenCode loads the cached package under
+  `%USERPROFILE%\.cache\opencode\npm\@leohenon\opencode-vim-plugin@latest\<timestamp>\node_modules\@leohenon\opencode-vim-plugin\dist\tui.js`,
+  so the documented config option has nowhere to take effect.
+
+Current workaround:
+- Keep the plugin entry with the desired options in `~/.config/opencode/cli.json`:
+  ```json
+  "plugins": [
+    {
+      "package": "@leohenon/opencode-vim-plugin",
+      "options": {
+        "enabled": true,
+        "vim_insert_cursor_style": "block"
+      }
+    }
+  ]
+  ```
+- Backport the upstream cursor handling from commit f232a01 into the cached
+  `dist/tui.js`:
+  - add a `readCursorStyle` helper accepting `block`, `line`, or `underline`;
+  - read `insert_cursor_style` / `vim_insert_cursor_style` and
+    `insert_cursor_blinking` / `vim_insert_cursor_blinking` in `readOptions`,
+    defaulting to `line` and `true`;
+  - pass both values through `createPromptVim` into `applyCursorStyle`, using
+    them instead of the hardcoded `{ style: "line", blinking: true }`.
+- A backup of the unpatched file is kept next to it as `tui.js.orig`.
+- Fully exit and reopen OpenCode (not just `/reload`) so the patched module is
+  loaded.
+- Add `"vim_insert_cursor_blinking": false` alongside the style if a steady
+  block is wanted.
+
+Remove when:
+- Upstream publishes a release containing the cursor option. Then update or
+  reinstall the plugin (which overwrites the cache patch), keep the config
+  option, and delete this entry plus the `tui.js.orig` backup.
+- Until then, any plugin update or reinstall wipes the patch and it must be
+  reapplied against the new cache directory.
+- The plugin is configured with a bare package name, so OpenCode does not
+  auto-update it; only a manual `opencode plugin update` (or remove/add) will
+  replace the patched file.
+
+References:
+- [Plugin README](https://github.com/leohenon/opencode-vim-plugin#options)
+- [PR #23: allow configuring the insert mode cursor style](https://github.com/leohenon/opencode-vim-plugin/pull/23)
+- [npm package @leohenon/opencode-vim-plugin](https://www.npmjs.com/package/@leohenon/opencode-vim-plugin)
