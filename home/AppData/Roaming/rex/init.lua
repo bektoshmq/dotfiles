@@ -3,71 +3,38 @@
 
 local TERMINAL = "com.superlogical.terminal"
 local SHELL_FLAVOR = TERMINAL .. ".shell"
-local CHUNK = 983040 -- the most format and blob_read return in one reply
-
--- Write a terminal's screen and scrollback to path, in chunks, since a long
--- scrollback doesn't fit in one reply.
-local function save_scrollback(block_id, path)
-  local r, err = rex.block.call(TERMINAL, "format",
-    { block_id = block_id, trim = true, max_bytes = CHUNK })
-  if r == nil then return err end
-
-  local f, ferr = io.open(path, "wb")
-  if f == nil then return ferr end
-  f:write(r.content)
-  local offset = #r.content
-  while r.id ~= nil and not r.eof do
-    local part, perr = rex.block.call(TERMINAL, "blob_read",
-      { block_id = block_id, id = r.id, offset = offset, max_bytes = CHUNK })
-    if part == nil then f:close(); return perr end
-    f:write(part.data)
-    offset = offset + #part.data
-    r.eof = part.eof
-  end
-  f:close()
-end
 
 -- mise's `latest` link always points to the installed Neovim, so start it
 -- directly: no lookup, and no shim (which adds ~0.4s to every start).
 local NVIM = os.getenv("LOCALAPPDATA") .. "\\mise\\installs\\neovim\\latest\\bin\\nvim.exe"
 
-rex.action{
-  name        = "scrollback",
-  title       = "Open Scrollback in Neovim",
-  description = "Open the focused pane's scrollback in Neovim, in a floating pane, to search, select and copy it.",
-  category    = "Pane",
-  keywords    = "copy mode select history vim float",
-  run         = function(ctx)
-    if ctx.block_id == nil then error("no focused pane", 0) end
+-- Keys (ported from the Windows client's config.ini)
+-- Session picker
+rex.unbind("alt+k") -- default
+rex.bind("alt+s", "session.switch")
 
-    local path = string.format("%s\\rex-scrollback-%d-%04d.txt",
-      os.getenv("TEMP"), os.time(), math.random(0, 9999))
-    local err = save_scrollback(ctx.block_id, path)
-    if err ~= nil then os.remove(path); error(err, 0) end
+-- Tab rename
+rex.bind("f2", "client.tab.rename")
+rex.bind("alt+r", "client.tab.rename")
 
-    local window
-    local placed = rex.session.describe_block{ block_id = ctx.block_id }
-    if placed ~= nil and placed.block ~= nil then window = placed.block.window_id end
+-- Go to tab 1-8, and the last tab
+for i = 1, 8 do
+  rex.unbind("ctrl+shift+" .. i) -- default
+  rex.bind("alt+" .. i, "client.tab.goto", { index = i })
+end
+rex.unbind("ctrl+shift+9") -- default tab_select_last
+rex.bind("alt+9", "client.tab.goto", { index = -1 })
 
-    local result, lerr = rex.session.new_layer{
-      window_id = window,
-      bounds    = { 0.05, 0.05, 0.9, 0.9 },
-      focus     = true,
-      layout    = { block = {
-        flavor  = SHELL_FLAVOR,
-        label   = "Scrollback",
-        options = {
-          shell   = "none",
-          -- Neovim deletes the snapshot when it quits; the pane closes with it.
-          command = { NVIM, "-R", "+normal G",
-                      "+autocmd VimLeave * call delete('" .. path .. "')", path },
-        },
-      } },
-    }
-    if lerr ~= nil then os.remove(path); error(lerr, 0) end
-    return { block_id = result.block_ids[1] }
-  end,
-}
+-- Cleared pane shortcuts
+rex.unbind("alt+d") -- Split Pane Right
+rex.unbind("alt+]") -- Next Pane
+rex.unbind("alt+[") -- Previous Pane
+
+-- Pane focus: Alt+H/J/K/L instead of the default Alt+arrows
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+  rex.unbind("alt+" .. dir) -- default
+  rex.bind("alt+" .. key, "pane.focus." .. dir)
+end
 
 -- Neovim runs this when the scratchpad opens: each :w copies the buffer to the
 -- clipboard (trailing newlines trimmed, so a paste into a shell doesn't run
