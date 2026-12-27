@@ -21,6 +21,11 @@ Plain files are applied as symlinks into this repo, so editing the live file
 directly. Templates (`*.tmpl`) and `executable_*` files are written as real
 files instead; edit those in the repo and run `chezmoi apply`.
 
+Tracked configs are shared across Linux, macOS and Windows, so keep them
+platform agnostic. Do not hardcode usernames or home paths; use a `*.tmpl`
+with `.chezmoi.homeDir`/`joinPath` for paths, `.chezmoi.os` for OS-specific
+values, and `.chezmoiignore` for targets that only exist on one OS.
+
 ## Bootstrap
 
 A new machine needs only git and chezmoi (`winget install twpayne.chezmoi`,

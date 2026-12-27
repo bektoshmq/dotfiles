@@ -1,5 +1,18 @@
 # Agent notes
 
+## Portability
+
+Tracked configs are shared across Linux, macOS and Windows. Keep them platform
+agnostic:
+
+- Do not hardcode usernames or home directories such as `/home/<user>` or
+  `C:\Users\<user>`.
+- Use `*.tmpl` with `.chezmoi.homeDir`/`joinPath` for paths and `.chezmoi.os`
+  for OS-specific values.
+- Use `.chezmoiignore` for targets that only exist on one OS.
+- Plain files are applied as symlinks and shared verbatim across OSes, so any
+  machine-specific value belongs in a template instead.
+
 ## Known issues
 
 `docs/known-issues.md` tracks local workarounds and the upstream bugs they wait on.
