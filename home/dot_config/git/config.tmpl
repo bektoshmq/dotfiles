@@ -1,17 +1,26 @@
 # See https://git-scm.com/docs/git-config
-# A template so the 1Password signer path fits each OS; edit it here and run
-# `chezmoi apply`.
+# A template so the signing key and signer path fit each OS; edit it here and
+# run `chezmoi apply`.
+{{- $localKey := joinPath .chezmoi.homeDir ".ssh/id_ed25519_git_signing.pub" }}
+{{- $useLocalKey := and (eq .chezmoi.os "linux") (stat $localKey) }}
 
 [user]
 	name = Bektosh Madaminov
 	email = bektosh.mq@gmail.com
+{{- if $useLocalKey }}
+	# A local SSH key that does not need 1Password; used on Linux when present.
+	signingkey = {{ $localKey }}
+{{- else }}
 	# The "GitHub (bektoshmq)" key in 1Password; its agent does the signing.
 	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICFSfm4tSMNCamO3a0Pq2YY7VvN7h2IO9i7K3c9GrfWT
+{{- end }}
 
 [gpg]
 	format = ssh
 [gpg "ssh"]
-{{- if eq .chezmoi.os "darwin" }}
+{{- if $useLocalKey }}
+	program = ssh-keygen
+{{- else if eq .chezmoi.os "darwin" }}
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
 {{- else if eq .chezmoi.os "windows" }}
 	program = {{ joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8/op-ssh-sign.exe" | replace "\\" "/" }}
