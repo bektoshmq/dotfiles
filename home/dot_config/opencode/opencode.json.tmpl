@@ -1,0 +1,28 @@
+{{- $browse := lookPath "browse" -}}
+{{- if not $browse -}}
+{{-   $browse = joinPath .chezmoi.homeDir ".local/bin/browse" -}}
+{{-   if eq .chezmoi.os "windows" -}}
+{{-     $browse = printf "%s.exe" $browse -}}
+{{-   end -}}
+{{- end -}}
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": true,
+  "plugin": [],
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          {{ $browse | replace "\\" "/" | quote }},
+          "mcp"
+        ],
+        "cwd": {{ .chezmoi.homeDir | replace "\\" "/" | quote }},
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  }
+}
