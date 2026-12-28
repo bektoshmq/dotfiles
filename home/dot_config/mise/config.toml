@@ -13,6 +13,7 @@ activate_shims = false
 
 [tools]
 # Languages and runtimes
+blood = "latest"
 bun = "latest"
 go = "latest"
 node = "latest"
