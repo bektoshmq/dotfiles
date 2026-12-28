@@ -1,0 +1,19 @@
+{{- if and (eq .chezmoi.os "linux") (eq .machine "desktop") -}}
+#!/bin/bash
+# Builds the Keychron RGB save helper that the Omarchy openrgb theme hook
+# calls. chezmoi re-runs this whenever the source changes:
+# source sha256 {{ include "dot_config/omarchy/openrgb/omarchy-keychron-rgb-save.c" | sha256sum }}
+set -euo pipefail
+
+src={{ joinPath .chezmoi.sourceDir "dot_config/omarchy/openrgb/omarchy-keychron-rgb-save.c" | quote }}
+out="$HOME/.local/bin/omarchy-keychron-rgb-save"
+
+if ! command -v cc >/dev/null || ! pkg-config --exists hidapi-hidraw; then
+  echo "omarchy-keychron-rgb-save: skipped (needs a C compiler and hidapi)" >&2
+  exit 0
+fi
+
+mkdir -p "$(dirname "$out")"
+cc -O2 -Wall -o "$out" "$src" $(pkg-config --cflags --libs hidapi-hidraw)
+echo "omarchy-keychron-rgb-save: built $out"
+{{ end -}}

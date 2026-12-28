@@ -3,8 +3,10 @@
 #
 # Only install routes the tool's own docs list. Apps and fonts are installed
 # by hand from their vendors (Cursor, 1Password, Ghostty, Obsidian, OrbStack,
-# AeroSpace, OpenRGB, kanata, JetBrainsMono Nerd Font), since their package
-# manager entries are mostly community-maintained.
+# AeroSpace, kanata, JetBrainsMono Nerd Font), since their package manager
+# entries are mostly community-maintained. OpenRGB is installed from Arch
+# extra on desktops because the Omarchy RGB theme hook needs it and its udev
+# rules.
 #
 # chezmoi installs these before applying files
 # (.chezmoiscripts/run_onchange_before_install-packages.*) and re-runs the
@@ -31,7 +33,10 @@ packages:
         - mise
         - eza
       desktop:
-        # Library the MSI RGB helper is built against.
+        # Controlled by the Omarchy RGB theme hook (provides /usr/bin/openrgb
+        # and the udev rules that grant the hook access to the devices).
+        - openrgb
+        # Library the MSI and Keychron RGB helpers are built against.
         - hidapi
 
   darwin:
