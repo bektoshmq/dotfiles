@@ -5,6 +5,16 @@
 {{-     $browse = printf "%s.exe" $browse -}}
 {{-   end -}}
 {{- end -}}
+{{- $onepasswordMcp := lookPath "1password-mcp" -}}
+{{- if not $onepasswordMcp -}}
+{{-   if eq .chezmoi.os "darwin" -}}
+{{-     $onepasswordMcp = "/Applications/1Password.app/Contents/MacOS/1password-mcp" -}}
+{{-   else if eq .chezmoi.os "windows" -}}
+{{-     $onepasswordMcp = joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8/1password-mcp.exe" -}}
+{{-   else -}}
+{{-     $onepasswordMcp = "/opt/1Password/1password-mcp" -}}
+{{-   end -}}
+{{- end -}}
 {
   "$schema": "https://opencode.ai/config.json",
   "autoupdate": true,
@@ -22,6 +32,12 @@
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
+      },
+      "1password": {
+        "type": "local",
+        "command": [
+          {{ $onepasswordMcp | replace "\\" "/" | quote }}
+        ]
       }
     }
   }
