@@ -175,3 +175,6 @@ $env.config.keybindings ++= [
 # Completions
 source completions/git.nu
 source completions/go.nu
+
+# try
+source try.nu
