@@ -18,8 +18,22 @@ o.bind("SUPER + SHIFT + J", "Swap window down", hl.dsp.window.swap({ direction =
 o.bind("SUPER + SHIFT + K", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
 o.bind("SUPER + SHIFT + L", "Swap window to the right", hl.dsp.window.swap({ direction = "r" }))
 
--- Drop the Google Maps webapp shortcut.
+-- Super+Alt+S sends the active window to the scratchpad (Omarchy default).
+-- Super+Shift+S brings a window from the scratchpad back to this workspace
+-- (it used to be Google Maps before Omarchy moved it).
 hl.unbind("SUPER + SHIFT + S") -- Was: Google Maps.
+o.bind("SUPER + SHIFT + S", "Move window out of scratchpad", function()
+  local window = hl.get_active_window()
+  if not window or not window.workspace or window.workspace.name ~= "special:scratchpad" then
+    return
+  end
+  local monitor = window.monitor or hl.get_active_monitor()
+  local target = monitor and monitor.active_workspace
+  if not target then
+    return
+  end
+  hl.dispatch(hl.dsp.window.move({ workspace = tostring(target.id), follow = true, window = "address:" .. window.address }))
+end)
 
 -- Dictation: Omarchy's keys clash with the menus below, so toggle it on Super+D
 -- and push-to-talk on F24, which the K2 HE sends from Fn+M (same key for Hex
