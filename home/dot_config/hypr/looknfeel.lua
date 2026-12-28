@@ -21,12 +21,5 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "easeOut
 -- Show the scratchpad with a short vertical slide and fade instead of a full slide up.
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slidefadevert 30%" })
 
--- Override Omarchy's per-app and default opacity rules with exact values.
+-- Keep every window opaque, overriding Omarchy's default transparent-window rules.
 o.window(".*", { opacity = "1.0 override 1.0 override 1.0 override" })
-
--- Match Ghostty's 0.82 transparency while using the global backdrop blur.
-o.window("^md\\.obsidian\\.Obsidian$", { opacity = "0.82 override 0.82 override 0.82 override" })
--- Grok Build (formerly Cursor) keeps its old window class.
-o.window("^cursor$", { opacity = "0.82 override 0.82 override 0.82 override" })
-o.window("^chatgpt$", { opacity = "0.82 override 0.82 override 0.82 override" })
-o.window("^inkdrop$", { opacity = "0.82 override 0.82 override 0.82 override" })

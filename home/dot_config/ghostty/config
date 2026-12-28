@@ -15,12 +15,6 @@ font-size = 14
 window-theme = ghostty
 window-padding-x = 14
 window-padding-y = 14
-background-opacity = 0.82
-# Keep TUI-painted cells translucent too (tmux, Neovim, etc.).
-background-opacity-cells = true
-# Ask Hyprland to blur behind the window: GTK requests blur only under a CSS
-# backdrop-filter. Omarchy ships this file; the ? skips it where it is missing.
-gtk-custom-css = ?/usr/share/omarchy/default/gtk/glass.css
 confirm-close-surface = false
 resize-overlay = never
 gtk-toolbar-style = flat
