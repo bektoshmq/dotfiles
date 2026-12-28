@@ -38,6 +38,10 @@
         "command": [
           {{ $onepasswordMcp | replace "\\" "/" | quote }}
         ]
+      },
+      "linear": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp"
       }
     }
   }
