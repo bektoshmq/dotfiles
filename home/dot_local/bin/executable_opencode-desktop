@@ -1,0 +1,9 @@
+#!/bin/sh
+# Omarchy's theme switch runs omarchy-restart-opencode, which broadcasts
+# SIGUSR2 to every process named opencode. The terminal TUI handles SIGUSR2
+# for its theme refresh, but OpenCode Desktop and its `serve --service` child
+# do not, so the default disposition terminates them. Ignore SIGUSR2 before
+# exec so the desktop app and its children inherit SIG_IGN and survive the
+# theme change. See docs/known-issues.md.
+trap '' USR2
+exec /usr/bin/opencode-desktop "$@"

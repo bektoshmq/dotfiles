@@ -8,6 +8,8 @@
 .config/systemd
 # Points at Omarchy's generated theme, which only exists on Omarchy.
 .config/nvim/lua/plugins/theme.lua
+# Omarchy theme-switch workaround for OpenCode Desktop.
+.local/bin/opencode-desktop
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
@@ -35,5 +37,5 @@ Documents
 .config/omarchy/hooks/theme-set.d/openrgb
 {{ end }}
 
-# Source for a helper that .chezmoiscripts builds into ~/.local/bin.
+# Source for helpers that .chezmoiscripts builds into ~/.local/bin.
 .config/omarchy/openrgb

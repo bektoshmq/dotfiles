@@ -124,7 +124,16 @@
   "plugins": [
     {
       "id": "typecraft.omacast"
+    },
+    {
+      "id": "bektoshmq.notifications"
     }
   ],
-  "version": 1
+  "version": 1,
+  "disabledPlugins": [
+    "omarchy.notifications"
+  ],
+  "cloneSourceRestores": [
+    "bektoshmq.notifications"
+  ]
 }

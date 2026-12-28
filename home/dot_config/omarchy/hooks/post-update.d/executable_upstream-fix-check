@@ -18,6 +18,7 @@ config=$HOME/.config
 # The pattern (an ERE) comes last, so it may contain "|".
 checks=(
   "FALLBACK workspace shift (omacom/omarchy#16328)|$config/hypr/monitors.lua|fallback_guarded|$omarchy/default/hypr/monitor-workspaces.lua|\"FALLBACK\"|function vacate\("
+  "OpenCode notification click focus|$config/omarchy/plugins/bektoshmq.notifications/Service.qml|Reverse-DNS classes|$omarchy/shell/plugins/notifications/Service.qml|indexOf\(slug\)|ActivationToken|activation[-_]token|activationToken"
 )
 
 notify() {

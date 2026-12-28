@@ -24,4 +24,67 @@ fi
 # clones over SSH with the 1Password agent; set the Nightscout URL and API
 # secret in the widget's settings afterwards.
 install bektoshmq.glucose git@github.com:bektoshmq/glucose-omarchy.git
+
+# Notifications clone: match reverse-DNS window classes by label and bring the
+# sender window forward on a toast click, so OpenCode's "OpenCode" toast finds
+# ai.opencode.desktop even when OpenCode cannot raise itself (see
+# docs/known-issues.md). patched-plugins-merge keeps this clone in step with
+# upstream updates.
+notifications_plugin="$HOME/.config/omarchy/plugins/bektoshmq.notifications"
+if [ ! -d "$notifications_plugin" ]; then
+  omarchy plugin clone omarchy.notifications >/dev/null
+fi
+if [ -f "$notifications_plugin/Service.qml" ] && ! grep -qF 'Clicking a card brings the sender forward' "$notifications_plugin/Service.qml"; then
+  python3 - "$notifications_plugin/Service.qml" <<'PY'
+import sys
+
+path = sys.argv[1]
+text = open(path).read()
+replacements = [(
+"""      if (lower === slug) { found.push(windows[i]); continue }
+      var dotted = "." + lower.replace(/[^a-z0-9]+/g, ".")
+""",
+"""      if (lower === slug) { found.push(windows[i]); continue }
+      // Reverse-DNS classes: "OpenCode" is ai.opencode.desktop.
+      var labels = lower.split(/[^a-z0-9]+/)
+      if (labels.indexOf(slug) >= 0) { found.push(windows[i]); continue }
+      var dotted = "." + lower.replace(/[^a-z0-9]+/g, ".")
+"""), (
+"""      if (lower.indexOf("chrome-") !== 0) continue
+      var labels = lower.substring(7).split("__")[0].split(".")
+      for (var l = 0; l < labels.length; l++)
+        if (labels[l] === slug) { found.push(windows[i]); break }
+""",
+"""      if (lower.indexOf("chrome-") !== 0) continue
+      var chromeLabels = lower.substring(7).split("__")[0].split(".")
+      for (var l = 0; l < chromeLabels.length; l++)
+        if (chromeLabels[l] === slug) { found.push(windows[i]); break }
+"""), (
+"""    var handled = invokeSenderAction(key, "default")
+    if (!handled && row) {
+""",
+"""    var handled = invokeSenderAction(key, "default")
+    if (handled && row) {
+      // Clicking a card brings the sender forward itself: a Wayland sender
+      // without an activation token can fail to raise its own window after
+      // the default action (OpenCode 2.6.7 does nothing here), so focus it
+      // now instead of waiting for an urgent event.
+      var target = windowForPid(row.senderPid) || windowForSource(row.source) || windowForSource(row.app)
+      if (target) focusWindow(target)
+      else if (String(row.app || "")) Util.execArgv(["omarchy-hyprland-focus-app", String(row.app)])
+    }
+    if (!handled && row) {
+""")]
+for old, new in replacements:
+    if new in text:
+        continue
+    if old not in text:
+        sys.exit("notifications Service.qml did not match the expected upstream code")
+    text = text.replace(old, new, 1)
+open(path, "w").write(text)
+PY
+  # The notifications service is keepLoaded, so a plugin rescan does not
+  # recompile it; restart the shell to load the patched Service.qml.
+  omarchy-restart-shell >/dev/null 2>&1 || true
+fi
 {{ end -}}
