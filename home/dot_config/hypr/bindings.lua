@@ -51,6 +51,9 @@ end
 hl.unbind("SUPER + SPACE") -- Was: Omarchy menu.
 o.bind("ALT + SPACE", "omacast launcher", hl.dsp.global("omacast:toggle"), { submap_universal = true })
 o.bind("SUPER + SPACE", "Apps menu", "omarchy-menu toggle apps")
+-- Switchblade (on trial, next to omacast). Its daemon starts hidden from
+-- autostart.lua; toggling calls the binary, which talks to the running panel.
+o.bind("SUPER + ALT + P", "Switchblade", "switchblade")
 -- omacast switches to this submap while open, so Super+J/K move through its
 -- results instead of focusing windows.
 hl.define_submap("omacast", function()
