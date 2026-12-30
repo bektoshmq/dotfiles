@@ -30,6 +30,11 @@ end
 o.window("org.telegram.desktop", { scroll_touchpad = 0.4 })
 o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.13 })
 
+-- OpenCode Desktop 2.7.0 (Rune) lowered Wayland touchpad scroll gain from 12x
+-- to 2.5x. With the trackpad's 0.1 factor, 0.48 restores the old effective
+-- speed (2.5 * 0.48 = 12 * 0.1).
+o.window("^ai\\.opencode\\.desktop$", { scroll_touchpad = 0.48 })
+
 -- Make workspace swipes commit like macOS: a short flick or a small drag is
 -- enough, instead of having to drag past the halfway point.
 hl.config({
