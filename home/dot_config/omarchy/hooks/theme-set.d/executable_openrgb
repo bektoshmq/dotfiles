@@ -1,13 +1,43 @@
 #!/bin/bash
 
-# Match supported OpenRGB devices to the current Omarchy accent color.
-# Omarchy generates keyboard.rgb from colors.toml for every theme.
-color_file="$HOME/.local/state/omarchy/current/theme/keyboard.rgb"
+# Match supported OpenRGB devices to the current Omarchy theme color.
+# Omarchy generates keyboard.rgb from colors.toml for every theme; mix chromatic
+# accents toward the dominant background color so the lights match the theme's
+# overall look instead of standing out. Neutral accents like Kanagawa's cream
+# are already a good light color, so leave them as-is.
+theme_dir="$HOME/.local/state/omarchy/current/theme"
+color_file="$theme_dir/keyboard.rgb"
+colors_file="$theme_dir/colors.toml"
+rgb_config="$HOME/.config/omarchy/openrgb-colors.conf"
+background_weight=30
+min_accent_saturation=25
 save_devices=true
 
 if [[ ${1:-} == "--no-keychron-save" || ${1:-} == "--no-device-save" ]]; then
   save_devices=false
 fi
+
+theme_slug=""
+if [[ -n ${1:-} && ${1:-} != --* ]]; then
+  theme_slug="$1"
+elif [[ -r "$HOME/.local/state/omarchy/current/theme.name" ]]; then
+  theme_slug=$(LC_ALL=C tr -d '[:space:]' <"$HOME/.local/state/omarchy/current/theme.name")
+fi
+
+configured_rgb_color() {
+  local device="$1"
+  local value=""
+
+  [[ -r $rgb_config && -n $theme_slug ]] || return 0
+  value=$(awk -v theme="$theme_slug" -v device="$device" '
+    /^[[:space:]]*#/ { next }
+    $1 == theme && $2 == device { print $3; exit }
+  ' "$rgb_config" 2>/dev/null)
+  value=$(printf '%s' "$value" | LC_ALL=C tr -d '#[:space:]')
+  if [[ $value =~ ^[0-9A-Fa-f]{6}$ ]]; then
+    printf '%s' "$value"
+  fi
+}
 
 [[ -r "$color_file" ]] || exit 0
 
@@ -16,6 +46,33 @@ if [[ ! $color =~ ^[0-9A-Fa-f]{6}$ ]]; then
   logger -t omarchy-openrgb-sync "Ignored invalid theme color: $color"
   exit 0
 fi
+
+color_r=$((16#${color:0:2}))
+color_g=$((16#${color:2:2}))
+color_b=$((16#${color:4:2}))
+color_max=$color_r
+(( color_g > color_max )) && color_max=$color_g
+(( color_b > color_max )) && color_max=$color_b
+color_min=$color_r
+(( color_g < color_min )) && color_min=$color_g
+(( color_b < color_min )) && color_min=$color_b
+
+background=""
+if [[ -r $colors_file ]] && command -v omarchy-theme-color >/dev/null 2>&1; then
+  background=$(omarchy-theme-color --file "$colors_file" background 2>/dev/null | LC_ALL=C tr -d '#[:space:]')
+fi
+
+if [[ $background =~ ^[0-9A-Fa-f]{6}$ ]] && (( color_max > 0 && (color_max - color_min) * 100 / color_max >= min_accent_saturation )); then
+  mix_r=$(( (color_r * (100 - background_weight) + 16#${background:0:2} * background_weight + 50) / 100 ))
+  mix_g=$(( (color_g * (100 - background_weight) + 16#${background:2:2} * background_weight + 50) / 100 ))
+  mix_b=$(( (color_b * (100 - background_weight) + 16#${background:4:2} * background_weight + 50) / 100 ))
+  printf -v color '%02x%02x%02x' "$mix_r" "$mix_g" "$mix_b"
+fi
+
+msi_color=$(configured_rgb_color msi)
+[[ -n $msi_color ]] || msi_color="$color"
+keyboard_color=$(configured_rgb_color keyboard)
+[[ -n $keyboard_color ]] || keyboard_color="$color"
 
 # The lock prevents overlapping scans when hooks fire close together.
 runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
@@ -27,46 +84,54 @@ runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
     exit 1
   fi
 
-  openrgb_args=(--noautoconnect)
-  device_count=0
   msi_present=false
   keychron_present=false
+  status=0
 
   if grep -Fq "MSI MAG B650 TOMAHAWK WIFI" <<<"$devices"; then
-    openrgb_args+=(--device "MSI MAG B650 TOMAHAWK WIFI" --mode Static --color "$color")
-    ((device_count += 1))
     msi_present=true
   fi
 
   if grep -Fq "Keychron K2 HE" <<<"$devices"; then
-    openrgb_args+=(--device "Keychron K2 HE" --mode "Solid Color" --color "$color")
-    ((device_count += 1))
     keychron_present=true
   fi
 
-  if ((device_count == 0)); then
+  if ! $msi_present && ! $keychron_present; then
     logger -t omarchy-openrgb-sync "No supported OpenRGB controllers are available"
     exit 0
   fi
 
-  if output=$(/usr/bin/openrgb "${openrgb_args[@]}" 2>&1); then
-    logger -t omarchy-openrgb-sync "Applied #$color to $device_count controller(s)"
-
-    # Both Static modes are manual-save. Commit them only on theme changes;
-    # the post-boot hook intentionally requests no device writes.
-    if $msi_present && $save_devices; then
-      if output=$("$HOME/.local/bin/omarchy-msi-rgb-save" 2>&1); then
-        logger -t omarchy-openrgb-sync "Saved #$color to the MSI motherboard"
-      else
-        logger -t omarchy-openrgb-sync "Applied #$color but failed to save it to the MSI motherboard: $output"
+  # OpenRGB's multi-write MSI update is unreliable here; the helper writes the
+  # feature report directly and also configures the JRAINBOW zone LED counts.
+  if $msi_present; then
+    msi_args=("$msi_color")
+    $save_devices || msi_args=(--no-save "$msi_color")
+    if output=$("$HOME/.local/bin/omarchy-msi-rgb-save" "${msi_args[@]}" 2>&1); then
+      logger -t omarchy-openrgb-sync "Applied #$msi_color to the MSI motherboard"
+      if $save_devices; then
+        logger -t omarchy-openrgb-sync "Saved #$msi_color to the MSI motherboard"
       fi
+    else
+      logger -t omarchy-openrgb-sync "Failed to apply Omarchy color #$msi_color to the MSI motherboard: $output"
+      status=1
     fi
-
-    if $keychron_present && $save_devices && ! "$HOME/.local/bin/omarchy-keychron-rgb-save"; then
-      logger -t omarchy-openrgb-sync "Applied #$color but failed to save it to the Keychron K2 HE"
-    fi
-  else
-    logger -t omarchy-openrgb-sync "Failed to apply Omarchy color #$color: $output"
-    exit 1
   fi
+
+  if $keychron_present; then
+    if output=$(/usr/bin/openrgb --noautoconnect --device "Keychron K2 HE" --mode "Solid Color" --color "$keyboard_color" 2>&1); then
+      logger -t omarchy-openrgb-sync "Applied #$keyboard_color to the Keychron K2 HE"
+      if $save_devices; then
+        if output=$("$HOME/.local/bin/omarchy-keychron-rgb-save" 2>&1); then
+          logger -t omarchy-openrgb-sync "Saved #$keyboard_color to the Keychron K2 HE"
+        else
+          logger -t omarchy-openrgb-sync "Applied #$keyboard_color but failed to save it to the Keychron K2 HE: $output"
+        fi
+      fi
+    else
+      logger -t omarchy-openrgb-sync "Failed to apply Omarchy color #$keyboard_color to the Keychron K2 HE: $output"
+      status=1
+    fi
+  fi
+
+  exit "$status"
 ) 9>"$runtime_dir/omarchy-openrgb-sync.lock"

@@ -35,6 +35,8 @@ Documents
 {{ if ne .machine "desktop" }}
 # Syncs OpenRGB/MSI lighting to the Omarchy theme.
 .config/omarchy/hooks/theme-set.d/openrgb
+# Per-theme RGB colors for the hook above.
+.config/omarchy/openrgb-colors.conf
 {{ end }}
 
 # Source for helpers that .chezmoiscripts builds into ~/.local/bin.
