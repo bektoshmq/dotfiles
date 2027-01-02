@@ -38,8 +38,11 @@ neovim = "latest"
 # Not nushell: terminals launch it before mise is activated, so it comes from
 # the system package manager instead (home/.chezmoidata/packages.yaml).
 ripgrep = "latest"
+ruff = "latest"
 starship = "latest"
 tree-sitter = "latest"
+# Python type checker/LSP; both are also used directly from the CLI.
+ty = "latest"
 usage = "latest"
 zoxide = "latest"
 # Linux and macOS get make from the system toolchain.

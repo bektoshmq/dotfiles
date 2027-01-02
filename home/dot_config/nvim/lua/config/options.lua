@@ -4,6 +4,8 @@
 
 vim.opt.relativenumber = true
 vim.g.autoformat = false
+-- Python: ty for types/LSP, ruff for lint/format (LazyVim lang.python extra).
+vim.g.lazyvim_python_lsp = "ty"
 vim.opt.guicursor = ""
 -- No colored bar across the cursor's row, whatever the theme. Only the line
 -- number of that row stays highlighted.
