@@ -160,9 +160,13 @@ Remove when:
 
 Date: 2026-12-20
 
-Last checked: 2026-12-25 14:34 UTC
+Last checked: 2027-01-02 09:35 UTC
 
-Last result: Both upstream issues and both fix PRs are still open.
+Last result: #16328 was closed as completed on 2026-12-26, but a 2026-12-31
+comment still reproduces the shift on 4.6.3-1; #22530 is still open. Fix PR
+#16349 was closed unmerged on 2026-12-30, and #19641 is still open.
+`upstream-fix-check --status` still reports `still needed` because the installed
+`monitor-workspaces.lua` has neither fix.
 
 Check:
 - `gh issue view 16328 -R omacom/omarchy --json state`
@@ -194,8 +198,8 @@ Current workaround:
   and so on, lowest number first.
 
 Remove when:
-- Either upstream fix ships: #19641 (no block for `FALLBACK`) or #16349
-  (empty placeholder workspaces get out of the way on restore).
+- An upstream fix ships: #19641 (no block for `FALLBACK`); #16349 (empty
+  placeholder workspaces get out of the way on restore) was closed unmerged.
 - The post-update hook
   [upstream-fix-check](../home/dot_config/omarchy/hooks/post-update.d/executable_upstream-fix-check)
   sends a notification after `omarchy update` once the installed
@@ -207,18 +211,19 @@ Remove when:
 
 References:
 - [omacom/omarchy#16328](https://github.com/omacom/omarchy/issues/16328)
-  (main issue), [#22530](https://github.com/omacom/omarchy/issues/22530)
+  (main issue, closed as completed despite reports it still reproduces),
+  [#22530](https://github.com/omacom/omarchy/issues/22530)
   (the single-monitor sleep/wake case)
 - Fix PRs: [#19641](https://github.com/omacom/omarchy/pull/19641),
-  [#16349](https://github.com/omacom/omarchy/pull/16349)
+  [#16349](https://github.com/omacom/omarchy/pull/16349) (closed unmerged)
 
 ## OpenCode Vim plugin 0.2.1 ignores `vim_insert_cursor_style` until patched in cache
 
 Date: 2026-12-25
 
-Last checked: 2026-12-25 14:34 UTC
+Last checked: 2027-01-02 09:35 UTC
 
-Last result: npm `latest` is still 0.2.1 and its tarball still lacks `vim_insert_cursor_style`; the cache patch is still needed.
+Last result: npm `latest` is still 0.2.1; its published tarball's `dist/tui.js` still has no `vim_insert_cursor_style`, so the cache patch is still needed.
 
 Check:
 - `opencode plugin check` and/or query the npm registry for `@leohenon/opencode-vim-plugin` latest.
