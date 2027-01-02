@@ -1,0 +1,2 @@
+# Local agent/editor worktrees kept inside each project directory
+.worktree/

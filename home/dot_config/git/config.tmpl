@@ -4,6 +4,9 @@
 {{- $localKey := joinPath .chezmoi.homeDir ".ssh/id_ed25519_git_signing.pub" }}
 {{- $useLocalKey := and (eq .chezmoi.os "linux") (stat $localKey) }}
 
+[core]
+	excludesFile = ~/.config/git/ignore
+
 [user]
 	name = Bektosh Madaminov
 	email = bektosh.mq@gmail.com
